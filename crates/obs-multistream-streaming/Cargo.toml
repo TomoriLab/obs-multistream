@@ -1,0 +1,25 @@
+[package]
+name = "obs-multistream-streaming"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "controller"
+path = "../../tests/streaming/controller.rs"
+
+[[test]]
+name = "retry"
+path = "../../tests/streaming/retry.rs"
+
+[dependencies]
+obs-multistream-destinations = { path = "../obs-multistream-destinations" }
+
+[[test]]
+name = "group"
+path = "../../tests/streaming/group.rs"

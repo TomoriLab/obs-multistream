@@ -584,6 +584,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "obs-multistream-encoding"
+version = "0.1.0"
+dependencies = [
+ "obs-multistream-destinations",
+]
+
+[[package]]
 name = "obs-multistream-profiles"
 version = "0.1.0"
 dependencies = [
@@ -597,6 +604,13 @@ dependencies = [
 [[package]]
 name = "obs-multistream-recommendations"
 version = "0.1.0"
+
+[[package]]
+name = "obs-multistream-streaming"
+version = "0.1.0"
+dependencies = [
+ "obs-multistream-destinations",
+]
 
 [[package]]
 name = "once_cell"
