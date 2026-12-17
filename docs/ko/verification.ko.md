@@ -23,16 +23,16 @@ Linux 장비는 Core i9-14900K, 논리 CPU 32개, GeForce RTX 5080과 드라이�
 
 ### GPUI 교차 검사
 
-Linux에서 설정 실행 파일과 테스트를 `x86_64-pc-windows-msvc`와 `aarch64-apple-darwin` 대상으로 Rust 타입 검사했다. Windows 디버그 교차 검사에서는 GPUI 0.3.0이 빈 셰이더 파일을 생성하므로 실제 D3D11 확인에는 Windows SDK 빌드가 필요하다. Apple Silicon 기본 빌드는 `shaders.metallib`이 없어 중단됐다. 별도 검사에서는 GPUI의 `runtime_shaders` 기능을 켜고 빌드 도우미의 임시 복사본으로 Linux에서 장면 헤더와 Metal 소스를 생성했다. 프로젝트 매니페스트와 잠금 파일, 레지스트리 소스는 변경하지 않았다. Metal 컴파일과 검증은 Xcode가 있는 실기에서 해야 한다.
+Linux에서 설정 실행 파일과 테스트를 `x86_64-pc-windows-msvc`와 `aarch64-apple-darwin` 대상으로 Rust 타입 검사와 Clippy 검사를 통과했다. Windows 디버그 교차 검사에서는 GPUI 0.3.0이 빈 셰이더 파일을 생성하므로 실제 D3D11 확인에는 Windows SDK 빌드가 필요하다. Apple Silicon 기본 빌드는 `shaders.metallib`이 없어 중단됐다. 별도 검사에서는 GPUI의 `runtime_shaders` 기능을 켜고 빌드 도우미의 임시 복사본으로 Linux에서 장면 헤더와 Metal 소스를 생성했다. 프로젝트 매니페스트와 잠금 파일, 레지스트리 소스는 변경하지 않았다. Metal 컴파일과 검증은 Xcode가 있는 실기에서 해야 한다.
 
 ## 자동화 시험
 
 - Rust 1.100.1에서 `cargo fmt-check`, `cargo lint`와 네이티브 전체 대상 Clippy가 통과했다. `cargo test-all`과 `cargo test-release`는 각각 270개, 네이티브 디버그와 릴리스는 각각 306개를 통과했다. 같은 시험을 빌드별로 반복한 수치다.
 - 환경 의존 시험은 기본 3개와 네이티브 추가 2개로 나눴다. [RTMP·TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), [설정 창과 부모 프로세스](../../tests/settings/launch.rs), [GPUI 입력과 저장](../../tests/settings/native_ipc.rs)을 각각 격리해서 실행했다.
 - Qt 도크, 이름 조회, CUDA와 VAAPI 장치 열거, [인코딩 콜백 수명](../../tests/obs/test-capture.sh)을 확인했다. 콜백은 AddressSanitizer와 UndefinedBehaviorSanitizer를 켜고 실행했다. Linux 자격 증명 시험은 임시 D-Bus와 GNOME Keyring을 사용한다.
-- `python3 -B -m unittest discover`로 패키징·SDK·저장소 규칙·문서 19개와 OBS 측정 도구 87개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
+- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 23개와 OBS 측정 도구 87개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
 - 번역은 언어당 478개 문구와 총 72개 PO 파일을 확인했다. 실제 OBS에서 한국어·영어·일본어로 GPU 선택과 저장, 설정 창 강제 종료와 재실행, 선택 복원과 정상 종료를 확인했다.
-- [도메인](../../.github/workflows/tests.yml)과 [네이티브](../../.github/workflows/native.yml) 워크플로를 `actionlint`로 검사했다. GitHub 호스팅 러너에서 실행한 결과는 없다. 물리 GPU가 필요한 시험은 GPU가 있는 Linux 호스트에서 별도로 실행한다.
+- [도메인](../../.github/workflows/tests.yml), [네이티브](../../.github/workflows/native.yml), [CodeQL](../../.github/workflows/codeql.yml), [Dependency Review](../../.github/workflows/dependency-review.yml) 워크플로를 `actionlint`로 검사했다. 두 보안 액션의 입력을 고정한 버전의 정의와 대조했다. CodeQL의 CMake 명령으로 Ubuntu 26.04에서 실제 Qt·OBS 브리지를 빌드했다. 여기까지는 설정과 빌드 검증이다. [GitHub 보안 기능의 실행 조건](security.ko.md#github-보안-검사)을 참고한다. GitHub 호스팅 러너에서 실행한 결과는 없다. 물리 GPU가 필요한 시험은 GPU가 있는 Linux 호스트에서 별도로 실행한다.
 
 [FLV 시계](../../tests/encoding/flv.rs)와 [RTMP 수신기](../../tests/rtmp/protocol.rs) 시험에는 24비트 확장 시각 필드가 필요한 지점, 8시간 지점과 32비트 값이 순환하는 지점의 시각을 넣었다. 수신기가 여러 조각으로 나뉜 영상 메시지를 재조립한 뒤 FLV 태그의 시각을 확인했다. 실제 경과 시간은 장시간 시험에서 따로 측정한다.
 
@@ -68,6 +68,12 @@ Twitch와 YouTube의 1080p60을 차례로 시작한 시험에서는 두 RTMPS �
 - [SRT 정지 시험](../../tests/obs/srt-stop.py)은 일반 연결, 암호화, 손실, 잘못된 암호, 무응답, 종료, 취소와 지연 응답 등 9개 시나리오를 통과했다. [RTMPS와 SRT 취소 반복](../../tests/obs/cancel-cycles.py)은 100회, 연결 200건에서 취소 뒤 게시 0건이었다. OBS 도구 메뉴에서 정지를 실행한 뒤 확인 응답은 p95 15.3 ms, 대기 복귀는 p95 164.1 ms, 최장 175.3 ms였다. 4회차 대비 파일 디스크립터 증가는 없었다.
 - [시작·정지 반복 시험](../../tests/obs/cycles.py)은 RTMP와 SRT를 100회 시작하고 정지했다. 가장 긴 정리 시간은 0.417초였다. 키 삭제 창에서 기본으로 선택된 취소 버튼을 누르면 키가 유지되고 삭제를 선택해야 지워졌다. 출력과 인코더의 생성·해제 횟수가 일치했고 파일 디스크립터는 63개를 유지했다. 10회차부터 100회차까지 OBS RSS는 13.1 MiB 늘었다. RSS에는 호스트와 드라이버, 메모리 할당기도 포함되므로 핸들 수만으로 메모리 증가 원인을 판단할 수 없다.
 - [중간 합류 시험](../../tests/obs/joins.py)은 방송 중 RTMP 한 곳을 추가하고 연결을 끊은 뒤 다시 수신되면 OBS 도크에서 해당 행만 정지한다. 기본 인코더 재사용, 암호화 SRT와 녹화를 켠 205초 시험에서 네 차례 반복해 8번 게시했다. 도크에서 정지를 누른 뒤 대기로 돌아오기까지 최대 0.391초 걸렸다. 보호 대상 세 곳은 계속 송출됐고 추가 영상 인코더 1개는 종료 때 해제됐다.
+
+### 수신 장애 격리
+
+[장애 시험](../../tests/obs/isolation.py)은 한 번에 한 곳씩 300초간 목표 전송량의 10%만 허용한 뒤 60초간 수신을 차단했다. 장애 대상만 정지하기까지 RTMP 10.320초, RTMPS 10.722초, SRT 2.105초가 걸렸다. 모두 수동 시작으로 복구했다. 기본 방송과 정상 송출지는 한 번도 재접속하지 않았고 각각 33,666프레임을 수신했다. 보존한 영상 조각 20개를 모두 디코딩했다.
+
+SRT의 ACK·NAK 224개를 차단한 구간에서 헤더와 재전송을 포함한 송신량은 목표 전송량의 1.215배였고 원본 페이로드는 0.975배였다. 시작 시점과 각 프로토콜의 속도 제한·수신 차단 중에 영상 표본 7쌍을 수집했다. 비교한 1,589프레임에서 정상 송출지의 추가 누락과 중복은 없었다. 표본별 영상·음성 절대 시차 p95 중 가장 큰 값은 기본 방송 14 ms, 정상 송출지 9 ms였다. 공통 구간의 최대 프레임 간격은 34 ms였다.
 
 ### 영상과 음성 동기
 
