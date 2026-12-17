@@ -1,0 +1,76 @@
+name: CodeQL Analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: CodeQL / ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: python
+            build-mode: none
+          - language: rust
+            build-mode: none
+          - language: c-cpp
+            build-mode: manual
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Prepare Rust for CodeQL's rust-analyzer
+        if: matrix.language == 'rust'
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rust-src
+          rustc --version | grep -F "rustc 1.100.1 "
+          cargo metadata --locked --format-version 1 --filter-platform x86_64-unknown-linux-gnu > /dev/null
+
+      - name: Prepare Qt and the verified OBS SDK
+        if: matrix.language == 'c-cpp'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential cmake pkg-config qt6-base-dev libsimde-dev
+          prefix=$(python3 scripts/prepare_obs_sdk.py --output "$RUNNER_TEMP/obs-sdk")
+          test -n "$prefix"
+          printf 'CMAKE_PREFIX_PATH=%s\n' "$prefix" >> "$GITHUB_ENV"
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+
+      - name: Compile the OBS and Qt bridge for C++ extraction
+        if: matrix.language == 'c-cpp'
+        run: |
+          cmake -S crates/obs-multistream-plugin/native -B "$RUNNER_TEMP/oms-bridge" \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/oms-bridge" --target oms_bridge --parallel 3
+
+      - name: Analyze and upload to code scanning
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}

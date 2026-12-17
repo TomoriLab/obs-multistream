@@ -47,3 +47,13 @@ An audit against RustSec database [79da0be](https://github.com/RustSec/advisory-
 - [ttf-parser 0.25.1](https://rustsec.org/advisories/RUSTSEC-2026-0192.html), [zvariant 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0370.html), [zbus_names 4.3.5](https://rustsec.org/advisories/RUSTSEC-2026-0371.html), and [zvariant_derive 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0372.html) are transitive dependencies of the Linux GPUI Settings window. The Linux keychain path uses a separate `zbus 6` dependency. Revisit this dependency path when updating GPUI and the accessibility libraries.
 
 The audit checks against published Rust advisories. C++ libraries, OBS, drivers, and undisclosed vulnerabilities require separate review. [CI](../../.github/workflows/tests.yml) re-runs the audit on every change. The project never ignores dependency warnings globally.
+
+## GitHub security checks
+
+### CodeQL
+
+[CodeQL Analysis](../../.github/workflows/codeql.yml) uses [advanced setup](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types) on pull requests, pushes to `main` and manual runs. The workflow applies `security-extended` to Rust, C/C++, Python and GitHub Actions. A separate result category keeps each language's findings visible. The job reads source and Actions metadata and can write code scanning results. Checkout does not persist credentials.
+
+The [CodeQL build modes](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages) differ by language. Rust uses `none` with Rust 1.100.1. The analyzer may execute build scripts and procedural macros. C/C++ uses a manual CMake build of the Linux `oms_bridge` target with Qt and the pinned OBS SDK. Code excluded by platform conditionals needs additional review on Windows and macOS. Python and workflow analysis require no build.
+
+Private organization repositories need GitHub Code Security or equivalent Advanced Security coverage. Use the workflow-based setup. [Default setup can disable custom analysis and block uploads](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/results-different-than-expected). The workflow does not change repository entitlements or security settings.

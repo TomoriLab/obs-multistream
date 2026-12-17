@@ -1,6 +1,7 @@
 """Exercise the workspace rules and the CI entry points that cover native boundaries."""
 
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -66,6 +67,47 @@ class ContinuousIntegration(unittest.TestCase):
         ):
             with self.subTest(check=check):
                 self.assertTrue(check in content, "Missing native CI step " + check)
+
+    def security_workflow(self, name):
+        content = (ROOT / ".github/workflows" / (name + ".yml")).read_text("utf-8")
+        self.assertIn("pull_request:", content)
+        self.assertNotIn("pull_request_target:", content)
+        self.assertNotIn("secrets.", content)
+        self.assertNotIn("continue-on-error:", content)
+        self.assertIn("runs-on: ubuntu-latest", content)
+        self.assertIn("contents: read", content)
+        self.assertNotIn("write-all", content)
+        actions = re.findall(r"\buses:\s*([^\s]+)", content)
+        self.assertTrue(actions)
+        for action in actions:
+            self.assertRegex(action, r"^[\w./-]+@[a-f0-9]{40}$")
+        return content
+
+    def test_codeql_builds_the_native_bridge_and_checks_each_source_language(self):
+        content = self.security_workflow("codeql")
+        self.assertIn("push:", content)
+        self.assertIn("persist-credentials: false", content)
+        self.assertIn("workflow_dispatch:", content)
+        self.assertEqual(re.findall(r"([\w-]+): write\b", content), ["security-events"])
+        languages = re.findall(r"- language: ([a-z-]+)\s+build-mode: ([a-z]+)", content)
+        self.assertCountEqual(
+            languages, [("actions", "none"), ("python", "none"), ("rust", "none"), ("c-cpp", "manual")]
+        )
+        self.assertIn("rustup toolchain install 1.100.1", content)
+        self.assertIn("queries: security-extended", content)
+        self.assertIn("languages: ${{ matrix.language }}", content)
+        self.assertIn("build-mode: ${{ matrix.build-mode }}", content)
+        self.assertIn("category: /language:${{ matrix.language }}", content)
+        init = content.index("github/codeql-action/init@")
+        build = content.index("--target oms_bridge")
+        analyze = content.index("github/codeql-action/analyze@")
+        self.assertLess(init, build)
+        self.assertLess(build, analyze)
+        self.assertIn("scripts/prepare_obs_sdk.py", content)
+        self.assertIn("crates/obs-multistream-plugin/native", content)
+        pins = re.findall(r"github/codeql-action/(?:init|analyze)@([a-f0-9]{40})", content)
+        self.assertEqual(len(pins), 2)
+        self.assertEqual(len(set(pins)), 1)
 
     def test_dependency_scan_is_automated(self):
         content = (ROOT / ".github/workflows/tests.yml").read_text("utf-8")

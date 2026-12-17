@@ -47,3 +47,13 @@ RustSec 데이터베이스 [79da0be](https://github.com/RustSec/advisory-db/comm
 - [ttf-parser 0.25.1](https://rustsec.org/advisories/RUSTSEC-2026-0192.html), [zvariant 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0370.html), [zbus_names 4.3.5](https://rustsec.org/advisories/RUSTSEC-2026-0371.html), [zvariant_derive 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0372.html)는 Linux GPUI 설정 창의 전이 의존성이다. Linux 키체인 경로는 별도의 `zbus 6`을 쓴다. GPUI와 접근성 라이브러리를 갱신할 때 이 경로를 다시 검토한다.
 
 검사는 알려진 Rust 권고와 대조한다. C++ 라이브러리, OBS, 드라이버 및 미공개 취약점은 별도 검토 대상이다. [CI](../../.github/workflows/tests.yml)는 매 변경에서 다시 검사한다. 의존성 경고를 일괄 무시하지 않는다.
+
+## GitHub 보안 검사
+
+### CodeQL
+
+[CodeQL Analysis](../../.github/workflows/codeql.yml)는 풀 리퀘스트, `main` 푸시와 수동 실행에 [고급 설정](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types)을 적용한다. Rust, C/C++, Python과 GitHub Actions에 `security-extended`를 적용하고 결과는 언어별로 구분한다. 소스와 Actions 메타데이터를 읽고 코드 스캔 결과만 쓸 수 있다. 체크아웃한 디렉터리에 인증 정보를 남기지 않는다.
+
+[CodeQL 빌드 방식](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages)은 언어별로 다르다. Rust는 1.100.1에서 `none`을 사용하며 분석기가 빌드 스크립트와 절차적 매크로를 실행할 수 있다. C/C++은 고정한 OBS SDK와 Qt를 사용해 Linux의 `oms_bridge` 대상을 CMake로 직접 빌드한다. 조건부 컴파일로 제외된 Windows·macOS 코드는 해당 운영체제에서 추가 검토한다. Python과 워크플로는 빌드 없이 검사한다.
+
+비공개 조직 저장소는 GitHub Code Security 또는 이에 해당하는 Advanced Security 지원이 필요하다. 워크플로 기반 고급 설정을 사용한다. [기본 설정은 별도 워크플로를 중지하고 결과 업로드를 막을 수 있다](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/results-different-than-expected). 이 워크플로는 저장소의 이용 권한이나 보안 설정을 변경하지 않는다.
