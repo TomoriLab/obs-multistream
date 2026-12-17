@@ -1,0 +1,8 @@
+# upload_kbps	reserved_kbps	free_video_sessions	decision
+40000	6160	2	Both1080p
+30000	6160	2	YouTube720p
+30000	6160	1	ReviewSharedVideo
+25000	6160	2	Hold
+40000	6160	0	Hold
+40000	6160	255	Both1080p
+1000	3000	4	Hold
