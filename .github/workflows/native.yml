@@ -1,0 +1,158 @@
+name: Native builds
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Native / ${{ matrix.host }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            host: x86_64-unknown-linux-gnu
+            python: python3
+          - runner: windows-latest
+            host: x86_64-pc-windows-msvc
+            python: python
+          - runner: macos-latest
+            host: aarch64-apple-darwin
+            python: python3
+    env:
+      CARGO_BUILD_JOBS: "3"
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      PYTHON: ${{ matrix.python }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Verify pinned Rust and native host
+        env:
+          EXPECTED_HOST: ${{ matrix.host }}
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustc -vV
+          rustc --version | grep -F "rustc 1.100.1 "
+          test "$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')" = "$EXPECTED_HOST"
+          cmake --version
+          "$PYTHON" --version
+      - name: Install Linux build and isolated keychain test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            qt6-base-dev libsimde-dev libfontconfig-dev libwayland-dev \
+            libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libvulkan-dev \
+            build-essential pkg-config libx11-dev libx11-xcb-dev libxcb-xkb-dev \
+            libpulse0 libjansson4 ffmpeg openssl libssl-dev libclang-dev \
+            bubblewrap dbus-daemon gnome-keyring libglib2.0-bin jq \
+            xvfb xauth xdotool python3-dbus python3-gi python3-pil imagemagick \
+            mesa-vulkan-drivers fonts-noto-cjk fonts-dejavu-core
+      - name: Exercise Secret Service on a private bus
+        if: runner.os == 'Linux'
+        run: bash tests/credentials/linux-secret-service.sh
+      - name: Verify Xcode and Metal tools
+        if: runner.os == 'macOS'
+        run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-platform-version
+          if ! xcrun --sdk macosx metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --sdk macosx -f metal
+          xcrun --sdk macosx -f metallib
+          echo 'MACOSX_DEPLOYMENT_TARGET=13.0' >> "$GITHUB_ENV"
+      - name: Test SDK verification and package layout
+        run: '"$PYTHON" -m unittest discover -s tests -p "test_*.py" -v'
+      - name: Prepare OBS Studio 33.0.3 SDK
+        run: |
+          prefix=$("$PYTHON" scripts/prepare_obs_sdk.py --output "$RUNNER_TEMP/obs-sdk" | tr -d '\r')
+          test -n "$prefix"
+          printf 'CMAKE_PREFIX_PATH=%s\n' "$prefix" >> "$GITHUB_ENV"
+      - name: Build OBS module and GPUI settings application
+        run: cargo build --locked -p obs-multistream-plugin -p obs-multistream-settings --features native
+      - name: Check Rust API documentation
+        if: runner.os == 'Linux'
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --workspace --locked --features native --no-deps
+      - name: Verify native helpers on Windows and Apple Silicon
+        if: runner.os != 'Linux'
+        run: cargo test -p obs-multistream-settings --locked --features native
+      - name: Exercise Linux native boundaries with the pinned SDK
+        if: runner.os == 'Linux'
+        run: |
+          export OBS_TEST_SDK="$CMAKE_PREFIX_PATH"
+          export LD_LIBRARY_PATH="$OBS_TEST_SDK/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          cargo test --workspace --locked --features native
+          SANITIZE=1 tests/obs/test-capture.sh
+          tests/obs/test-dock.sh
+          tests/obs/test-resolver.sh
+          tests/obs/test-vaapi-devices.sh
+          tests/obs/test-nvenc-devices.sh
+          python3 -m unittest discover -s tests/obs -p 'test_*.py'
+          python3 tests/rtmp/loopback.py
+          python3 tests/srt/loopback.py
+      - name: Exercise real GPUI windows with disposable displays and data
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a dbus-run-session -- cargo test --locked -p obs-multistream-settings \
+            --features native --test settings_launch -- --ignored --test-threads=1
+          /usr/bin/python3 tests/settings/native_transfer.py target/debug/obs-multistream-settings
+          export OBS_TEST_RESULTS="$RUNNER_TEMP/appearance"
+          tests/obs/run.sh appearance target/debug/obs-multistream-settings /tmp/results ko
+      - name: Stage native artifacts and notices
+        run: '"$PYTHON" scripts/package.py --profile debug --output "$RUNNER_TEMP/staged"'
+      - name: Load the staged module and verify the OBS 33 ABI
+        run: |
+          set -eu
+          bundle="$RUNNER_TEMP/staged/obs-multistream"
+          case "$RUNNER_OS" in
+            Linux)
+              export LD_LIBRARY_PATH="$CMAKE_PREFIX_PATH/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+              module="$bundle/obs-multistream.so"
+              ;;
+            Windows)
+              module="$bundle/obs-multistream.dll"
+              ;;
+            macOS)
+              IFS=: read -r -a prefixes <<< "$CMAKE_PREFIX_PATH"
+              framework_paths=()
+              library_paths=()
+              for prefix in "${prefixes[@]}"; do
+                framework_paths+=("$prefix/Frameworks" "$prefix/lib")
+                library_paths+=("$prefix/lib")
+              done
+              DYLD_FRAMEWORK_PATH="$(IFS=:; printf '%s' "${framework_paths[*]}")"
+              DYLD_LIBRARY_PATH="$(IFS=:; printf '%s' "${library_paths[*]}")"
+              export DYLD_FRAMEWORK_PATH DYLD_LIBRARY_PATH
+              module="$bundle.plugin/Contents/MacOS/obs-multistream"
+              ;;
+            *) exit 1 ;;
+          esac
+          "$PYTHON" tests/obs/load.py --check-abi "$module"
+      - name: Check Apple Silicon slice and bundle manifest
+        if: runner.os == 'macOS'
+        run: |
+          contents="$RUNNER_TEMP/staged/obs-multistream.plugin/Contents"
+          plutil -lint "$contents/Info.plist"
+          for binary in obs-multistream obs-multistream-settings; do
+            test "$(lipo -archs "$contents/MacOS/$binary")" = arm64
+          done

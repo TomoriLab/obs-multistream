@@ -1,0 +1,77 @@
+name: Rust domain tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit locked Rust dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check the full lockfile against RustSec
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          cargo install cargo-audit --version 0.23.0 --locked
+          cargo audit
+
+  test:
+    name: Rust / ${{ matrix.host }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            host: x86_64-unknown-linux-gnu
+          - runner: windows-latest
+            host: x86_64-pc-windows-msvc
+          - runner: macos-latest
+            host: aarch64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install Rust 1.100.1
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - name: Verify native host
+        shell: bash
+        env:
+          EXPECTED_HOST: ${{ matrix.host }}
+        run: |
+          rustc -vV
+          rustc --version | grep -F "rustc 1.100.1 "
+          test "$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')" = "$EXPECTED_HOST"
+      - name: Check workspace layout and package metadata
+        if: runner.os == 'Linux'
+        run: python3 tests/policy/workspace.py
+      - name: Verify source-mirrored translations and maintenance scripts
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+          python3 scripts/sync_i18n.py --check
+          find i18n -type f -name '*.po' -print0 | xargs -0 -n1 msgfmt --check -o /dev/null
+          python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Check formatting
+        run: cargo fmt-check
+      - name: Lint every target
+        run: cargo lint
+      - name: Test debug profile
+        run: cargo test-all
+      - name: Test release profile
+        run: cargo test-release
