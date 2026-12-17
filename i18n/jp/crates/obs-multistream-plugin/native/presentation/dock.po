@@ -1,0 +1,136 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "dock.accessible_action"
+msgstr "%1 %2"
+
+msgid "dock.cancel"
+msgstr "キャンセル"
+
+msgid "dock.confirm"
+msgstr "確認"
+
+msgid "dock.connecting"
+msgstr "接続中"
+
+msgid "dock.count"
+msgstr "配信中 %1 / %2"
+
+msgid "dock.credentials_title"
+msgstr "配信の認証情報"
+
+msgid "dock.empty"
+msgstr "設定で配信先を追加してください。"
+
+msgid "dock.estimate"
+msgstr "配信中 %1 / %2\n推定 %3 Mbps"
+
+msgid "dock.failed"
+msgstr "失敗"
+
+msgid "dock.forget"
+msgstr "削除"
+
+msgid "dock.forget_before_session"
+msgstr "このセッションだけで使用するには、先に保存済みの認証情報を削除してください。"
+
+msgid "dock.forget_question"
+msgstr "この出力先の認証情報を削除しますか？"
+
+msgid "dock.forget_title"
+msgstr "認証情報を削除"
+
+msgid "dock.idle"
+msgstr "待機"
+
+msgid "dock.independent"
+msgstr "独立 (遅延なし)"
+
+msgid "dock.invalid_key"
+msgstr "ストリームキーを確認してください。"
+
+msgid "dock.invalid_srt"
+msgstr "ストリーム ID と半角英数字・記号 10～79 文字のパスフレーズを確認してください。"
+
+msgid "dock.linked"
+msgstr "連動"
+
+msgid "dock.live"
+msgstr "配信中"
+
+msgid "dock.no_key"
+msgstr "キー未登録"
+
+msgid "dock.open_menu"
+msgstr "マルチストリーム設定(&M)…"
+
+msgid "dock.passphrase"
+msgstr "SRT パスフレーズ"
+
+msgid "dock.pending"
+msgstr "次回適用"
+
+msgid "dock.rate"
+msgstr "%1 · %2 Mbps"
+
+msgid "dock.retry"
+msgstr "再試行待ち"
+
+msgid "dock.reveal"
+msgstr "長押しで表示"
+
+msgid "dock.reveal_label"
+msgstr "%1 · %2"
+
+msgid "dock.row_title"
+msgstr "%1 · %2"
+
+msgid "dock.save_keychain"
+msgstr "OS キーチェーンに保存"
+
+msgid "dock.server"
+msgstr "配信先とサーバーアドレス"
+
+msgid "dock.settings"
+msgstr "設定…"
+
+msgid "dock.start"
+msgstr "開始"
+
+msgid "dock.stop"
+msgstr "停止"
+
+msgid "dock.stop_all"
+msgstr "追加配信をすべて停止"
+
+msgid "dock.stop_hint"
+msgstr "追加配信をすべて停止し、再試行を中止します。OBSのメイン配信は継続します。"
+
+msgid "dock.stop_menu"
+msgstr "マルチストリーム出力をすべて停止"
+
+msgid "dock.stopping"
+msgstr "停止中"
+
+msgid "dock.stream_id"
+msgstr "ストリーム ID（任意・公開情報のみ）"
+
+msgid "dock.stream_key"
+msgstr "ストリームキー"
+
+msgid "dock.title"
+msgstr "マルチストリーム"
+
+msgid "dock.unencrypted"
+msgstr "非暗号化"
+
+msgid "dock.unknown"
+msgstr "要確認"

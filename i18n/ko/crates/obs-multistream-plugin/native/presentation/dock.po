@@ -1,0 +1,136 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "dock.accessible_action"
+msgstr "%1 %2"
+
+msgid "dock.cancel"
+msgstr "취소"
+
+msgid "dock.confirm"
+msgstr "확인"
+
+msgid "dock.connecting"
+msgstr "연결 중"
+
+msgid "dock.count"
+msgstr "송출 중 %1 / %2"
+
+msgid "dock.credentials_title"
+msgstr "송출 자격 증명"
+
+msgid "dock.empty"
+msgstr "상세 설정에서 송출지를 추가하세요."
+
+msgid "dock.estimate"
+msgstr "송출 중 %1 / %2\n추정 %3 Mbps"
+
+msgid "dock.failed"
+msgstr "오류"
+
+msgid "dock.forget"
+msgstr "삭제"
+
+msgid "dock.forget_before_session"
+msgstr "세션 전용으로 사용하려면 먼저 저장된 인증 정보를 삭제하세요."
+
+msgid "dock.forget_question"
+msgstr "이 송출지의 자격 증명을 삭제할까요?"
+
+msgid "dock.forget_title"
+msgstr "자격 증명 삭제"
+
+msgid "dock.idle"
+msgstr "대기"
+
+msgid "dock.independent"
+msgstr "독립 · 지연 미적용"
+
+msgid "dock.invalid_key"
+msgstr "스트림 키를 확인하세요."
+
+msgid "dock.invalid_srt"
+msgstr "스트림 ID와 ASCII 10~79자 암호를 확인하세요."
+
+msgid "dock.linked"
+msgstr "연동"
+
+msgid "dock.live"
+msgstr "송출 중"
+
+msgid "dock.no_key"
+msgstr "키 등록 필요"
+
+msgid "dock.open_menu"
+msgstr "다중 송출 설정(&M)…"
+
+msgid "dock.passphrase"
+msgstr "SRT 암호"
+
+msgid "dock.pending"
+msgstr "변경 예정"
+
+msgid "dock.rate"
+msgstr "%1 · %2 Mbps"
+
+msgid "dock.retry"
+msgstr "재시도 대기"
+
+msgid "dock.reveal"
+msgstr "눌러서 보기"
+
+msgid "dock.reveal_label"
+msgstr "%1 · %2"
+
+msgid "dock.row_title"
+msgstr "%1 · %2"
+
+msgid "dock.save_keychain"
+msgstr "OS 키체인에 저장"
+
+msgid "dock.server"
+msgstr "송출지와 서버 주소"
+
+msgid "dock.settings"
+msgstr "상세 설정…"
+
+msgid "dock.start"
+msgstr "시작"
+
+msgid "dock.stop"
+msgstr "정지"
+
+msgid "dock.stop_all"
+msgstr "추가 송출 전체 정지"
+
+msgid "dock.stop_hint"
+msgstr "추가 송출을 모두 정지하고 재시도를 취소합니다. OBS 기본 방송은 계속됩니다."
+
+msgid "dock.stop_menu"
+msgstr "다중 송출 전체 정지"
+
+msgid "dock.stopping"
+msgstr "정지 중"
+
+msgid "dock.stream_id"
+msgstr "스트림 ID (선택 · 공개 정보만)"
+
+msgid "dock.stream_key"
+msgstr "스트림 키"
+
+msgid "dock.title"
+msgstr "다중 송출"
+
+msgid "dock.unencrypted"
+msgstr "평문"
+
+msgid "dock.unknown"
+msgstr "확인 필요"

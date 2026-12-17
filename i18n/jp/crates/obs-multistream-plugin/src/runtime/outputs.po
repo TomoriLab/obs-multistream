@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.check_main_stream_hw_video_audio"
+msgstr "メイン配信のハードウェア映像と音声を確認してください。"
+
+msgid "plugin.check_output_and_auth_settings"
+msgstr "出力と認証設定を確認してください。"
+
+msgid "plugin.check_output_format_and_auth_settings"
+msgstr "出力形式と認証設定を確認してください。"
+
+msgid "plugin.connection_failed_check_server_security"
+msgstr "接続失敗 · サーバーとセキュリティ設定を確認してください。"
+
+msgid "plugin.encoder_init_failed_check_device_sessions"
+msgstr "エンコーダ初期化失敗 · デバイスとセッション数を確認してください。"
+
+msgid "plugin.encoder_stopped"
+msgstr "エンコーダが停止しました。"
+
+msgid "plugin.keychain_queue_full"
+msgstr "キーチェーン処理キューがいっぱいです。"
+
+msgid "plugin.keychain_saving_in_progress"
+msgstr "キーチェーンに保存中です。"
+
+msgid "plugin.no_supported_obs_stream_module"
+msgstr "対応するOBS配信モジュールがありません。"
+
+msgid "plugin.output_format_differs_from_main_stream"
+msgstr "メイン配信と出力形式が異なります。"
+
+msgid "plugin.server_disconnected"
+msgstr "サーバーから切断されました。"
+
+msgid "plugin.slow_output"
+msgstr "送信が滞ったため、この配信先を停止しました。上り回線の空きを確認してください。"
+
+msgid "plugin.transport_stalled"
+msgstr "送信が停止しました。接続とエンコーダーを確認してください。"

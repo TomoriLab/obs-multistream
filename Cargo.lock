@@ -767,6 +767,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "obs-multistream-i18n"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "obs-multistream-plugin"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "obs-multistream-credentials",
+ "obs-multistream-destinations",
+ "obs-multistream-encoding",
+ "obs-multistream-i18n",
+ "obs-multistream-profiles",
+ "obs-multistream-rtmp",
+ "obs-multistream-srt",
+ "obs-multistream-streaming",
+ "serde",
+ "serde_json",
+ "zeroize",
+]
+
+[[package]]
 name = "obs-multistream-profiles"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.blocked_by_stream_delay"
+msgstr "방송 지연으로 차단"
+
+msgid "plugin.check_advanced_settings_executable"
+msgstr "상세 설정 실행 파일을 확인하세요."
+
+msgid "plugin.check_output_settings"
+msgstr "출력 설정을 확인하세요."
+
+msgid "plugin.cleanup_delayed"
+msgstr "이전 출력의 정리가 지연되고 있습니다."
+
+msgid "plugin.keychain_saving_status"
+msgstr "키체인 저장 중"
+
+msgid "plugin.plugin_stop_all_requested"
+msgstr "플러그인 전체 정지를 요청했습니다."
+
+msgid "plugin.profile_open_failed_check_files_and_instances"
+msgstr "프로필을 열 수 없습니다. 설정 파일과 다른 OBS 인스턴스를 확인하세요."
+
+msgid "plugin.retry"
+msgstr "재시도 {attempt}/{limit} · {seconds}초"
+
+msgid "plugin.session_only_press_start"
+msgstr "이번 세션에서만 사용합니다. 시작을 눌러 주세요."
+
+msgid "plugin.stream_state_changed_recheck"
+msgstr "송출 상태가 변경되었습니다. 다시 확인하세요."
+
+msgid "plugin.waiting_for_main_stream"
+msgstr "기본 방송 대기"

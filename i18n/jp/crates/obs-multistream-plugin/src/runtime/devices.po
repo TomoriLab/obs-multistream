@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.device_scan_failed"
+msgstr "GPUの検出を開始できません。もう一度お試しください。"
+
+msgid "plugin.device_unavailable"
+msgstr "保存したGPUが見つかりません。エンコード設定で選び直してください。"

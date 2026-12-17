@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.blocked_by_stream_delay"
+msgstr "配信遅延によりブロック"
+
+msgid "plugin.check_advanced_settings_executable"
+msgstr "詳細設定の実行ファイルを確認してください。"
+
+msgid "plugin.check_output_settings"
+msgstr "出力設定を確認してください。"
+
+msgid "plugin.cleanup_delayed"
+msgstr "直前の出力の停止に時間がかかっています。"
+
+msgid "plugin.keychain_saving_status"
+msgstr "キーチェーン保存中"
+
+msgid "plugin.plugin_stop_all_requested"
+msgstr "プラグイン全体の停止をリクエストしました。"
+
+msgid "plugin.profile_open_failed_check_files_and_instances"
+msgstr "プロファイルを開けません。設定ファイルと他のOBSインスタンスを確認してください。"
+
+msgid "plugin.retry"
+msgstr "再試行 {attempt}/{limit} · {seconds}秒"
+
+msgid "plugin.session_only_press_start"
+msgstr "今回のセッションのみで使用します。開始を押してください。"
+
+msgid "plugin.stream_state_changed_recheck"
+msgstr "配信状態が変更されました。再度確認してください。"
+
+msgid "plugin.waiting_for_main_stream"
+msgstr "メイン配信待機中"

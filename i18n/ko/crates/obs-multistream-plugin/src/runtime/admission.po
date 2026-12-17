@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.budget_rate"
+msgstr "플러그인 업로드 한도를 초과해 시작을 보류했습니다."
+
+msgid "plugin.budget_sessions"
+msgstr "영상 인코더 세션 한도를 초과해 시작을 보류했습니다."
+
+msgid "plugin.budget_unknown_main"
+msgstr "기본 방송의 고정 비트레이트를 확인할 수 없어 시작을 보류했습니다."
+
+msgid "plugin.check_available_hw_encoders"
+msgstr "사용 가능한 HW 인코더를 확인하세요."

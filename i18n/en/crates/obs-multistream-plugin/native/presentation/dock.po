@@ -1,0 +1,136 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "dock.accessible_action"
+msgstr "%1 %2"
+
+msgid "dock.cancel"
+msgstr "Cancel"
+
+msgid "dock.confirm"
+msgstr "Confirm"
+
+msgid "dock.connecting"
+msgstr "Connecting"
+
+msgid "dock.count"
+msgstr "Live %1 / %2"
+
+msgid "dock.credentials_title"
+msgstr "Stream credentials"
+
+msgid "dock.empty"
+msgstr "Open Settings to add a streaming destination."
+
+msgid "dock.estimate"
+msgstr "Live %1 / %2\nEst. %3 Mbps"
+
+msgid "dock.failed"
+msgstr "Failed"
+
+msgid "dock.forget"
+msgstr "Forget"
+
+msgid "dock.forget_before_session"
+msgstr "To use a session-only key, first forget the saved credentials."
+
+msgid "dock.forget_question"
+msgstr "Forget the credentials for this output?"
+
+msgid "dock.forget_title"
+msgstr "Forget credentials"
+
+msgid "dock.idle"
+msgstr "Idle"
+
+msgid "dock.independent"
+msgstr "Independent (no delay)"
+
+msgid "dock.invalid_key"
+msgstr "Check the stream key."
+
+msgid "dock.invalid_srt"
+msgstr "Check the Stream ID and enter a 10–79 character ASCII passphrase."
+
+msgid "dock.linked"
+msgstr "Linked"
+
+msgid "dock.live"
+msgstr "Live"
+
+msgid "dock.no_key"
+msgstr "Key required"
+
+msgid "dock.open_menu"
+msgstr "&Multistream Settings…"
+
+msgid "dock.passphrase"
+msgstr "SRT passphrase"
+
+msgid "dock.pending"
+msgstr "Pending changes"
+
+msgid "dock.rate"
+msgstr "%1 · %2 Mbps"
+
+msgid "dock.retry"
+msgstr "Retry pending"
+
+msgid "dock.reveal"
+msgstr "Hold to show"
+
+msgid "dock.reveal_label"
+msgstr "%1 · %2"
+
+msgid "dock.row_title"
+msgstr "%1 · %2"
+
+msgid "dock.save_keychain"
+msgstr "Save in the OS keychain"
+
+msgid "dock.server"
+msgstr "Destination and server address"
+
+msgid "dock.settings"
+msgstr "Settings…"
+
+msgid "dock.start"
+msgstr "Start"
+
+msgid "dock.stop"
+msgstr "Stop"
+
+msgid "dock.stop_all"
+msgstr "Stop all extra streams"
+
+msgid "dock.stop_hint"
+msgstr "Stop all additional outputs and cancel retries. The main OBS stream continues."
+
+msgid "dock.stop_menu"
+msgstr "Stop all Multistream outputs"
+
+msgid "dock.stopping"
+msgstr "Stopping"
+
+msgid "dock.stream_id"
+msgstr "Stream ID (optional, public data only)"
+
+msgid "dock.stream_key"
+msgstr "Stream key"
+
+msgid "dock.title"
+msgstr "Multistream"
+
+msgid "dock.unencrypted"
+msgstr "Unencrypted"
+
+msgid "dock.unknown"
+msgstr "Unknown"

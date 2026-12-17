@@ -1,0 +1,79 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.check_credential_format_length"
+msgstr "Check the credential format and length."
+
+msgid "plugin.check_credentials_in_obs"
+msgstr "Check your credentials in OBS."
+
+msgid "plugin.credentials_saved"
+msgstr "Credentials saved."
+
+msgid "plugin.delete_confirmation_required"
+msgstr "Deletion confirmation is required."
+
+msgid "plugin.destination_not_found"
+msgstr "Stream destination not found."
+
+msgid "plugin.forget_before_session"
+msgstr "To use a session-only key, first forget the saved credentials."
+
+msgid "plugin.input_expired"
+msgstr "Input has expired."
+
+msgid "plugin.input_window_closed"
+msgstr "Input window was closed."
+
+msgid "plugin.key_cleanup_record_update_failed"
+msgstr "Failed to update the key cleanup record."
+
+msgid "plugin.keychain_access_unavailable"
+msgstr "Unable to access the keychain."
+
+msgid "plugin.keychain_busy_retry_later"
+msgstr "Keychain operations are backed up. Try again shortly."
+
+msgid "plugin.keychain_prepare_save_failed"
+msgstr "Unable to prepare keychain storage."
+
+msgid "plugin.keychain_save_failed_check_permissions"
+msgstr "Keychain save failed · Check lock state and permissions."
+
+msgid "plugin.no_destinations"
+msgstr "No stream destinations configured."
+
+msgid "plugin.remaining_keychain_items_cleanup_next_launch"
+msgstr "Remaining keychain entries will be cleaned up on next launch."
+
+msgid "plugin.request_not_found"
+msgstr "Request not found."
+
+msgid "plugin.saved_credentials_unlinked"
+msgstr "Unlinked saved credentials."
+
+msgid "plugin.saving_to_keychain"
+msgstr "Saving to keychain."
+
+msgid "plugin.secure_input_open_failed"
+msgstr "Unable to open secure input."
+
+msgid "plugin.stop_target_wait_keychain"
+msgstr "Stop the target and wait for the keychain operation to finish."
+
+msgid "plugin.stream_state_changed_reenter"
+msgstr "Stream state changed. Please enter it again."
+
+msgid "plugin.unbind_existing_key_failed"
+msgstr "Failed to unlink the existing key."
+
+msgid "plugin.unknown_storage_mode"
+msgstr "Unknown storage mode."

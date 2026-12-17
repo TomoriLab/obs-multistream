@@ -1,0 +1,79 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.check_credential_format_length"
+msgstr "인증 정보의 형식과 길이를 확인하세요."
+
+msgid "plugin.check_credentials_in_obs"
+msgstr "OBS에서 인증 정보를 확인하세요."
+
+msgid "plugin.credentials_saved"
+msgstr "인증 정보를 저장했습니다."
+
+msgid "plugin.delete_confirmation_required"
+msgstr "삭제 승인이 필요합니다."
+
+msgid "plugin.destination_not_found"
+msgstr "송출지를 찾을 수 없습니다."
+
+msgid "plugin.forget_before_session"
+msgstr "세션 전용으로 사용하려면 먼저 저장된 인증 정보를 삭제하세요."
+
+msgid "plugin.input_expired"
+msgstr "만료된 입력입니다."
+
+msgid "plugin.input_window_closed"
+msgstr "입력 창이 닫혔습니다."
+
+msgid "plugin.key_cleanup_record_update_failed"
+msgstr "키 정리 기록을 갱신하지 못했습니다."
+
+msgid "plugin.keychain_access_unavailable"
+msgstr "키체인에 접근할 수 없습니다."
+
+msgid "plugin.keychain_busy_retry_later"
+msgstr "키체인 작업이 밀려 있습니다. 잠시 후 다시 시도하세요."
+
+msgid "plugin.keychain_prepare_save_failed"
+msgstr "키체인 저장을 준비할 수 없습니다."
+
+msgid "plugin.keychain_save_failed_check_permissions"
+msgstr "키체인 저장 실패 · 잠금과 권한을 확인하세요."
+
+msgid "plugin.no_destinations"
+msgstr "송출지가 없습니다."
+
+msgid "plugin.remaining_keychain_items_cleanup_next_launch"
+msgstr "키체인에 남은 항목은 다음 실행에서 다시 정리합니다."
+
+msgid "plugin.request_not_found"
+msgstr "요청을 찾을 수 없습니다."
+
+msgid "plugin.saved_credentials_unlinked"
+msgstr "저장된 인증 정보 연결을 해제했습니다."
+
+msgid "plugin.saving_to_keychain"
+msgstr "키체인에 저장 중입니다."
+
+msgid "plugin.secure_input_open_failed"
+msgstr "보안 입력을 열 수 없습니다."
+
+msgid "plugin.stop_target_wait_keychain"
+msgstr "대상을 정지하고 키체인 작업 완료를 기다리세요."
+
+msgid "plugin.stream_state_changed_reenter"
+msgstr "송출 상태가 변경되었습니다. 다시 입력하세요."
+
+msgid "plugin.unbind_existing_key_failed"
+msgstr "기존 키를 해제하지 못했습니다."
+
+msgid "plugin.unknown_storage_mode"
+msgstr "알 수 없는 저장 방식입니다."

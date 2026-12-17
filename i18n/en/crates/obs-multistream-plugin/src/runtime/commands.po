@@ -1,0 +1,55 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.cannot_delete_while_streaming"
+msgstr "Cannot delete while streaming."
+
+msgid "plugin.cannot_start_now"
+msgstr "Cannot start right now."
+
+msgid "plugin.check_settings_stop_changing_destination"
+msgstr "Check settings and stop the destination being modified first."
+
+msgid "plugin.main_encoder_changed_recheck_required"
+msgstr "Main encoder changed · Recheck required"
+
+msgid "plugin.no_startable_targets_check_main_and_credentials"
+msgstr "No startable targets. Check the main stream and credentials."
+
+msgid "plugin.register_credentials"
+msgstr "Register your credentials."
+
+msgid "plugin.requested_startable_targets_only"
+msgstr "Requested only startable targets."
+
+msgid "plugin.save_after_keychain_finishes"
+msgstr "Save after the keychain operation completes."
+
+msgid "plugin.save_failed_check_version_permissions"
+msgstr "Unable to save. Check the settings version and permissions."
+
+msgid "plugin.saved"
+msgstr "Saved."
+
+msgid "plugin.settings_sync_failed"
+msgstr "Failed to sync settings."
+
+msgid "plugin.stop_stream_check_platform_and_url"
+msgstr "Stop the active stream and check platform settings and the new URL."
+
+msgid "plugin.stream_or_settings_changed_recheck"
+msgstr "Stream or settings changed. Check again."
+
+msgid "plugin.stream_start_requested"
+msgstr "Stream start requested."
+
+msgid "plugin.unsupported_request"
+msgstr "Unsupported request."

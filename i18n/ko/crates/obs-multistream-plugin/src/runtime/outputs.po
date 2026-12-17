@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.check_main_stream_hw_video_audio"
+msgstr "기본 방송의 HW 영상과 오디오를 확인하세요."
+
+msgid "plugin.check_output_and_auth_settings"
+msgstr "출력 및 인증 설정을 확인하세요."
+
+msgid "plugin.check_output_format_and_auth_settings"
+msgstr "출력 형식과 인증 설정을 확인하세요."
+
+msgid "plugin.connection_failed_check_server_security"
+msgstr "접속 실패 · 서버와 보안 설정을 확인하세요."
+
+msgid "plugin.encoder_init_failed_check_device_sessions"
+msgstr "인코더 초기화 실패 · 장치와 세션 수를 확인하세요."
+
+msgid "plugin.encoder_stopped"
+msgstr "인코더가 중지되었습니다."
+
+msgid "plugin.keychain_queue_full"
+msgstr "키체인 작업 대기열이 가득 찼습니다."
+
+msgid "plugin.keychain_saving_in_progress"
+msgstr "키체인 저장 중입니다."
+
+msgid "plugin.no_supported_obs_stream_module"
+msgstr "지원하는 OBS 송출 모듈이 없습니다."
+
+msgid "plugin.output_format_differs_from_main_stream"
+msgstr "기본 방송과 출력 형식이 다릅니다."
+
+msgid "plugin.server_disconnected"
+msgstr "서버 연결이 끊어졌습니다."
+
+msgid "plugin.slow_output"
+msgstr "송출 적체로 이 대상을 정지했습니다. 업로드 여유를 확인하세요."
+
+msgid "plugin.transport_stalled"
+msgstr "전송이 멈췄습니다. 연결과 인코더를 확인하세요."

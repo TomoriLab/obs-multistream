@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.budget_rate"
+msgstr "Start held. The plugin upload limit would be exceeded."
+
+msgid "plugin.budget_sessions"
+msgstr "Start held. The video encoder session limit would be exceeded."
+
+msgid "plugin.budget_unknown_main"
+msgstr "Start held. Could not verify the main stream’s constant bitrate."
+
+msgid "plugin.check_available_hw_encoders"
+msgstr "Check available hardware encoders."

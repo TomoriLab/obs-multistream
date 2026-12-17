@@ -1,0 +1,79 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugin.check_credential_format_length"
+msgstr "認証情報の形式と長さを確認してください。"
+
+msgid "plugin.check_credentials_in_obs"
+msgstr "OBSで認証情報を確認してください。"
+
+msgid "plugin.credentials_saved"
+msgstr "認証情報を保存しました。"
+
+msgid "plugin.delete_confirmation_required"
+msgstr "削除の承認が必要です。"
+
+msgid "plugin.destination_not_found"
+msgstr "配信先が見つかりません。"
+
+msgid "plugin.forget_before_session"
+msgstr "このセッションだけで使用するには、先に保存済みの認証情報を削除してください。"
+
+msgid "plugin.input_expired"
+msgstr "入力の有効期限が切れました。"
+
+msgid "plugin.input_window_closed"
+msgstr "入力ウィンドウが閉じられました。"
+
+msgid "plugin.key_cleanup_record_update_failed"
+msgstr "キー整理記録を更新できませんでした。"
+
+msgid "plugin.keychain_access_unavailable"
+msgstr "キーチェーンにアクセスできません。"
+
+msgid "plugin.keychain_busy_retry_later"
+msgstr "キーチェーン処理が混み合っています。しばらくしてから再試行してください。"
+
+msgid "plugin.keychain_prepare_save_failed"
+msgstr "キーチェーンへの保存を準備できません。"
+
+msgid "plugin.keychain_save_failed_check_permissions"
+msgstr "キーチェーン保存失敗 · ロック状態と権限を確認してください。"
+
+msgid "plugin.no_destinations"
+msgstr "配信先がありません。"
+
+msgid "plugin.remaining_keychain_items_cleanup_next_launch"
+msgstr "キーチェーンに残った項目は次回起動時に再度整理します。"
+
+msgid "plugin.request_not_found"
+msgstr "リクエストが見つかりません。"
+
+msgid "plugin.saved_credentials_unlinked"
+msgstr "保存済みの認証情報の連携を解除しました。"
+
+msgid "plugin.saving_to_keychain"
+msgstr "キーチェーンに保存しています。"
+
+msgid "plugin.secure_input_open_failed"
+msgstr "セキュア入力を開けません。"
+
+msgid "plugin.stop_target_wait_keychain"
+msgstr "配信先を停止し、キーチェーン処理の完了を待ってください。"
+
+msgid "plugin.stream_state_changed_reenter"
+msgstr "配信状態が変更されました。もう一度入力してください。"
+
+msgid "plugin.unbind_existing_key_failed"
+msgstr "既存のキーの解除に失敗しました。"
+
+msgid "plugin.unknown_storage_mode"
+msgstr "不明な保存方式です。"
