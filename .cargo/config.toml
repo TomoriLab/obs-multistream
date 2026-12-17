@@ -1,0 +1,11 @@
+[alias]
+native = ["build", "--locked", "--features", "native", "-p", "obs-multistream-plugin", "-p", "obs-multistream-settings"]
+native-release = ["native", "--release"]
+fmt-check = ["fmt", "--all", "--", "--check"]
+lint = ["clippy", "--workspace", "--locked", "--all-targets", "--", "-D", "warnings"]
+test-all = ["test", "--workspace", "--locked"]
+test-release = ["test", "--workspace", "--release", "--locked"]
+
+[env]
+# Domain tests and future UI contract tests share the same non-secret examples.
+OBS_MULTISTREAM_FIXTURES = { value = "tests/fixtures", relative = true }
