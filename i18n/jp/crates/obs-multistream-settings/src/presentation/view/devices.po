@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.encoding.device"
+msgstr "GPU"
+
+msgid "settings.gpu.automatic"
+msgstr "自動"
+
+msgid "settings.gpu.changed"
+msgstr "GPUの一覧が変わりました。メニューを開き直して選択してください。"
+
+msgid "settings.gpu.checking"
+msgstr "検出中…"
+
+msgid "settings.gpu.current"
+msgstr "GPU · {model}"
+
+msgid "settings.gpu.default"
+msgstr "エンコーダーの既定のGPUを使用"
+
+msgid "settings.gpu.managed"
+msgstr "このエンコーダーのGPUはOBSが自動で選択します。"
+
+msgid "settings.gpu.managed_legacy"
+msgstr "このGPUはOBSが管理します。以前の指定を解除するには一度「自動（HW）」に切り替えてから戻してください。"
+
+msgid "settings.gpu.none"
+msgstr "選択できるGPUが見つかりません。更新して再確認してください。"
+
+msgid "settings.gpu.refresh"
+msgstr "更新"
+
+msgid "settings.gpu.reselect"
+msgstr "保存したGPUが見つかりません。配信前に更新するか別の機器を選択してください。"
+
+msgid "settings.gpu.unavailable"
+msgstr "使用できないGPU"
+
+msgid "settings.gpu.unnamed"
+msgstr "モデル名不明"

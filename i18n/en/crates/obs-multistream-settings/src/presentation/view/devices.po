@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.encoding.device"
+msgstr "GPU"
+
+msgid "settings.gpu.automatic"
+msgstr "Automatic"
+
+msgid "settings.gpu.changed"
+msgstr "The GPU list changed. Reopen the menu to select a device."
+
+msgid "settings.gpu.checking"
+msgstr "Detecting…"
+
+msgid "settings.gpu.current"
+msgstr "GPU · {model}"
+
+msgid "settings.gpu.default"
+msgstr "Use the encoder default"
+
+msgid "settings.gpu.managed"
+msgstr "OBS selects the GPU for this encoder."
+
+msgid "settings.gpu.managed_legacy"
+msgstr "OBS manages this GPU. To clear an older selection, switch to Auto (HW) and back."
+
+msgid "settings.gpu.none"
+msgstr "No selectable GPU was detected. Refresh to check again."
+
+msgid "settings.gpu.refresh"
+msgstr "Refresh"
+
+msgid "settings.gpu.reselect"
+msgstr "The saved GPU is unavailable. Refresh or choose a replacement before starting."
+
+msgid "settings.gpu.unavailable"
+msgstr "GPU unavailable"
+
+msgid "settings.gpu.unnamed"
+msgstr "Unnamed GPU"

@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.policy"
+msgstr "씨미와 YouTube는 누구나 동시 송출할 수 있습니다. 그 외 플랫폼은 스튜디오에서 동시 송출을 켜야 하며 수수료율이 8%p 오릅니다. 파트너와 개국공신 스트리머는 YouTube 외 동시·교차 송출이 제한됩니다."
+
+msgid "settings.encoder.auto"
+msgstr "자동 HW"
+
+msgid "settings.encoder.main"
+msgstr "OBS 기본"
+
+msgid "settings.platform.chzzk"
+msgstr "치지직"
+
+msgid "settings.platform.cime"
+msgstr "씨미"
+
+msgid "settings.platform.custom"
+msgstr "사용자 지정"
+
+msgid "settings.platform.twitch"
+msgstr "Twitch"
+
+msgid "settings.status.failed"
+msgstr "오류"
+
+msgid "settings.status.idle"
+msgstr "대기"
+
+msgid "settings.status.live"
+msgstr "송출 중"
+
+msgid "settings.status.retry"
+msgstr "재시도 대기"
+
+msgid "settings.status.starting"
+msgstr "연결 중"
+
+msgid "settings.status.stopping"
+msgstr "정지 중"
+
+msgid "settings.status.unknown"
+msgstr "확인 필요"
+
+msgid "settings.twitch.advanced"
+msgstr "Enhanced Broadcasting이나 2K(1440p) 송출은 OBS 기본 방송 서비스에서 Twitch를 선택하고 Enhanced Broadcasting을 켜세요."
+
+msgid "settings.twitch.advanced_title"
+msgstr "OBS 기본 방송에서 설정"
+
+msgid "settings.twitch.policy"
+msgstr "Twitch 시청 경험과 소통 수준을 다른 플랫폼 이상으로 유지하세요. 시청자를 다른 동시 송출 방송으로 유도하거나 Twitch 방송 화면에 여러 플랫폼의 통합 채팅과 활동을 표시하지 마세요."
+
+msgid "settings.twitch.policy_title"
+msgstr "Twitch 동시 송출 수칙"
+
+msgid "settings.twitch.vod"
+msgstr "VOD 전용 오디오 트랙은 OBS 출력 설정에서 지정하세요. 이 송출지에는 오디오 트랙 하나만 보냅니다."

@@ -73,3 +73,19 @@ fn named_and_qt_tokens_must_survive_an_arbitrary_reordering() {
     );
     assert_ne!(po::placeholders("%1"), po::placeholders("%2"));
 }
+
+#[test]
+fn stream_id_warns_about_public_handshake_data_in_every_native_ui() {
+    for (lang, term) in [
+        (Language::English, "public"),
+        (Language::Korean, "공개"),
+        (Language::Japanese, "公開"),
+    ] {
+        for key in ["dock.stream_id", "settings.connection.srt_key_hint"] {
+            assert!(
+                lang.text(key).to_lowercase().contains(term),
+                "missing SRT warning: {lang:?} {key}"
+            );
+        }
+    }
+}

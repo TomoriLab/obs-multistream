@@ -1,0 +1,100 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.action.delete"
+msgstr "삭제"
+
+msgid "settings.encoding.audio"
+msgstr "오디오"
+
+msgid "settings.encoding.b_frames"
+msgstr "B 프레임 (0~4)"
+
+msgid "settings.encoding.check_preset"
+msgstr "인코딩 프리셋을 확인하세요."
+
+msgid "settings.encoding.codec"
+msgstr "영상 · H.264"
+
+msgid "settings.encoding.frame_rate"
+msgstr "프레임률"
+
+msgid "settings.encoding.half_fps"
+msgstr "절반"
+
+msgid "settings.encoding.heading"
+msgstr "하드웨어 인코딩"
+
+msgid "settings.encoding.height"
+msgstr "높이 (px)"
+
+msgid "settings.encoding.keyframe"
+msgstr "키프레임 (초)"
+
+msgid "settings.encoding.main_info"
+msgstr "기본 방송의 영상과 오디오 설정을 그대로 사용합니다. 실제 호환성은 방송 시작 시 검사합니다."
+
+msgid "settings.encoding.next_start"
+msgstr "저장한 변경은 다음 시작부터 적용합니다. 현재 송출은 유지됩니다."
+
+msgid "settings.encoding.nvenc_tuning"
+msgstr "NVENC 프리셋"
+
+msgid "settings.encoding.original_fps"
+msgstr "OBS와 동일"
+
+msgid "settings.encoding.p5"
+msgstr "P5 · 고품질 단일 패스 · Look-ahead와 적응형 양자화 끔"
+
+msgid "settings.encoding.p6"
+msgstr "P6 · 고품질 2패스(1/4 해상도) · Look-ahead 켬, 적응형 양자화 끔 · GPU 부하 증가"
+
+msgid "settings.encoding.running_profile"
+msgstr "{encoder} · {width}×{height} · {bitrate} kbps · 트랙 {track}"
+
+msgid "settings.encoding.stop_chzzk"
+msgstr "치지직 설정 변경 전 송출을 멈추고 새 송출 주소를 확인하세요."
+
+msgid "settings.encoding.track"
+msgstr "OBS 트랙 (1~6)"
+
+msgid "settings.encoding.video_encoder"
+msgstr "영상 인코더"
+
+msgid "settings.encoding.video_rate"
+msgstr "영상 (kbps)"
+
+msgid "settings.encoding.width"
+msgstr "너비 (px)"
+
+msgid "settings.preset.attach"
+msgstr "공통값 적용"
+
+msgid "settings.preset.create"
+msgstr "현재 값으로 생성"
+
+msgid "settings.preset.description"
+msgstr "연결된 값 하나를 직접 바꾸면 이 대상만 독립 설정으로 전환합니다. 같은 인코딩 설정은 실행 시 공유됩니다."
+
+msgid "settings.preset.detach"
+msgstr "연결 해제"
+
+msgid "settings.preset.heading"
+msgstr "공통 프리셋"
+
+msgid "settings.preset.name"
+msgstr "새 프리셋 이름"
+
+msgid "settings.preset.update"
+msgstr "현재 값으로 갱신"
+
+msgid "settings.preset.usage"
+msgstr "{name}  ·  {count}곳"

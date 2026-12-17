@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.action.cancel"
+msgstr "キャンセル"
+
+msgid "settings.action.close"
+msgstr "破棄して閉じる"
+
+msgid "settings.action.close_pending"
+msgstr "そのまま閉じる"
+
+msgid "settings.action.duplicate"
+msgstr "複製"
+
+msgid "settings.action.forget"
+msgstr "キーを削除"
+
+msgid "settings.action.preset_remove"
+msgstr "プリセットを削除"
+
+msgid "settings.action.preset_update"
+msgstr "プリセットを更新"
+
+msgid "settings.action.remove_target"
+msgstr "削除"
+
+msgid "settings.action.revert"
+msgstr "元に戻す"
+
+msgid "settings.action.save"
+msgstr "設定を保存"
+
+msgid "settings.action.start_selected"
+msgstr "選択項目を開始"
+
+msgid "settings.action.undo"
+msgstr "変更を破棄"
+
+msgid "settings.action.use_shared"
+msgstr "下書きに反映"
+
+msgid "settings.confirm.close"
+msgstr "保存していない変更を破棄して設定ウィンドウを閉じますか？"
+
+msgid "settings.confirm.close_pending"
+msgstr "OBSからの応答を待っています。設定画面を閉じますか？"
+
+msgid "settings.confirm.delete"
+msgstr "配信先と関連付けられたキーを削除します。保存前なら元に戻せます。"
+
+msgid "settings.confirm.forget"
+msgstr "保存済みの認証情報を削除します。再開するにはキーを登録する必要があります。"
+
+msgid "settings.confirm.preset_remove"
+msgstr "このプリセットを削除しますか？"
+
+msgid "settings.confirm.preset_update"
+msgstr "現在の配信先とこのプリセットを使う他の{count}件を更新しますか？ 配信中は次回開始時に反映されます。"
+
+msgid "settings.confirm.revert"
+msgstr "保存していない変更をすべて元に戻しますか？"
+
+msgid "settings.confirm.shared"
+msgstr "8 Mbps・1秒・B0はYouTubeの推奨値と異なります。受信側で互換性を確認してください。"
+
+msgid "settings.confirm.start"
+msgstr "開始 {start}件 · 除外 {excluded}件。単独配信はメイン配信の遅延を引き継ぎません。"
+
+msgid "settings.connection.independent"
+msgstr "単独配信"
+
+msgid "settings.connection.linked"
+msgstr "メイン配信に連動"
+
+msgid "settings.empty.control"
+msgstr "配信先ごとに開始するか、OBSのメイン配信に開始と停止を連動できます。"
+
+msgid "settings.empty.heading"
+msgstr "最初の配信先を追加してください。"
+
+msgid "settings.empty.key"
+msgstr "サーバーとエンコード設定を保存した後、OBSでストリームキーを登録します。"
+
+msgid "settings.error.check_endpoint"
+msgstr "公開サーバーのURLと平文送信の許可を確認してください。"
+
+msgid "settings.error.check_fields"
+msgstr "名前、重複の有無、エンコード設定の有効範囲を確認してください。"
+
+msgid "settings.error.check_input"
+msgstr "入力値を確認してください。"
+
+msgid "settings.footer.pending"
+msgstr "OBSの応答を待機中"
+
+msgid "settings.footer.saved"
+msgstr "進行中の配信と録画は、設定ウィンドウを閉じても継続されます。"
+
+msgid "settings.footer.unsaved"
+msgstr "保存していない変更があります。"
+
+msgid "settings.preflight.heading"
+msgstr "開始前チェック"
+
+msgid "settings.sidebar.add"
+msgstr "配信先を追加"
+
+msgid "settings.sidebar.delayed"
+msgstr "メイン配信 · 遅延中"
+
+msgid "settings.sidebar.demo"
+msgstr "デモ · 配信なし"
+
+msgid "settings.sidebar.heading"
+msgstr "配信先"
+
+msgid "settings.sidebar.inspect"
+msgstr "選択を確認 · {count}"
+
+msgid "settings.sidebar.live_count"
+msgstr "配信中 {count}"
+
+msgid "settings.sidebar.new"
+msgstr "新規"
+
+msgid "settings.sidebar.offline"
+msgstr "メイン配信 · オフ"
+
+msgid "settings.sidebar.online"
+msgstr "メイン配信 · 配信中"
+
+msgid "settings.sidebar.select"
+msgstr "{name}を開始対象に選択"
+
+msgid "settings.tab.connection"
+msgstr "接続"
+
+msgid "settings.tab.encoding"
+msgstr "エンコード"
+
+msgid "settings.tab.recommend"
+msgstr "推奨設定"
+
+msgid "settings.tab.review"
+msgstr "確認"
+
+msgid "settings.theme.dark"
+msgstr "ダークモード"
+
+msgid "settings.theme.label"
+msgstr "外観"
+
+msgid "settings.theme.light"
+msgstr "ライトモード"
+
+msgid "settings.theme.system"
+msgstr "システム設定に合わせる"
+
+msgid "settings.transfer.approve"
+msgstr "「{name}」の平文送信には同意が必要です。"
+
+msgid "settings.window.accessible"
+msgstr "OBS Multistream 配信設定"
+
+msgid "settings.window.heading"
+msgstr "配信設定"

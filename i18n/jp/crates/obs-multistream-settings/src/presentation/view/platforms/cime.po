@@ -1,0 +1,73 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.adaptive"
+msgstr "{height}p{fps} · 自動調整 · キーフレーム{keyframe}秒 · AAC最大{audio} kbps"
+
+msgid "settings.cime.apply_premium"
+msgstr "Premiumを下書きに適用"
+
+msgid "settings.cime.audio"
+msgstr "ステレオAAC {kbps} kbps · {khz} kHz"
+
+msgid "settings.cime.balanced"
+msgstr "バランス"
+
+msgid "settings.cime.bitrate"
+msgstr "下書きに適用する映像ビットレート（kbps）"
+
+msgid "settings.cime.common"
+msgstr "Highプロファイル · 高品質 · 適応型量子化（AQ）オフ"
+
+msgid "settings.cime.ivs"
+msgstr "OBSの配信サービスでAmazon IVSを選び、マルチトラックビデオを有効にしてください。このプラグインには他の配信先だけを追加します。"
+
+msgid "settings.cime.maximum"
+msgstr "最大"
+
+msgid "settings.cime.p5"
+msgstr "P5 · 安定 · 1パス · B0 · 先読みオフ"
+
+msgid "settings.cime.p6"
+msgstr "P6 · 他の3種類 · ¼解像度で2パス · B2 · 先読みオン"
+
+msgid "settings.cime.premium_source"
+msgstr "この設定には利用可能なエンコーダーと1080pの60または59.94 fpsに対応するOBS出力が必要です。"
+
+msgid "settings.cime.premium_url"
+msgstr "CI.ME StudioでPremium専用アドレスを取得してください。適用してもアドレス、キー、音声トラックは変わりません。"
+
+msgid "settings.cime.quality"
+msgstr "画質"
+
+msgid "settings.cime.sample_warning"
+msgstr "CI.MEの推奨値は48 kHzです。OBSのサンプルレートは変更しません。"
+
+msgid "settings.cime.stable"
+msgstr "安定"
+
+msgid "settings.cime.standard"
+msgstr "標準配信 · OBSのメイン出力"
+
+msgid "settings.cime.tight_budget"
+msgstr "入力した上り速度または映像セッションの上限を超える設定は選択できません。"
+
+msgid "settings.cime.track"
+msgstr "トラック1推奨"
+
+msgid "settings.cime.uhd_source"
+msgstr "3840 × 2160の60または59.94 fps出力とNVENC対応GPUが必要です。自動（HW）またはNVENCを選んでください。"
+
+msgid "settings.cime.uhd_studio"
+msgstr "Studioで4K配信の権限と専用URLを確認してください。上り・下りともに{minimum} Mbps以上の対称回線が必要です。推奨は1 Gbpsです。"
+
+msgid "settings.cime.video"
+msgstr "{width} × {height} · {fps} fps · CBR · キーフレーム{seconds}秒"

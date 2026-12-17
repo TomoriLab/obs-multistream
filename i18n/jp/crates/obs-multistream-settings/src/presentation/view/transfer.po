@@ -1,0 +1,103 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.transfer.append"
+msgstr "下書きに追加"
+
+msgid "settings.transfer.appended"
+msgstr "下書きに追加しました。内容を確認してから保存してください。"
+
+msgid "settings.transfer.capacity"
+msgstr "配信先とプリセットはそれぞれ最大32件までです。"
+
+msgid "settings.transfer.choose"
+msgstr "新規ファイルを選択"
+
+msgid "settings.transfer.counts"
+msgstr "配信先 {targets}件・プリセット {presets}件"
+
+msgid "settings.transfer.error_encoding"
+msgstr "エンコード設定と開始方法を確認してください。"
+
+msgid "settings.transfer.error_endpoint"
+msgstr "サーバーアドレスとプロトコルを確認してください。"
+
+msgid "settings.transfer.error_name"
+msgstr "配信先とプリセットの名前に使用できない文字や重複がないか確認してください。"
+
+msgid "settings.transfer.error_preset"
+msgstr "ファイルに存在しないプリセットを参照している配信先があります。"
+
+msgid "settings.transfer.error_retry"
+msgstr "再試行回数は0～5回で指定してください。"
+
+msgid "settings.transfer.error_srt"
+msgstr "SRTの遅延と接続タイムアウトを確認してください。"
+
+msgid "settings.transfer.error_version"
+msgstr "OBS Multistreamのバージョン1形式のファイルを選んでください。"
+
+msgid "settings.transfer.exists"
+msgstr "同名のファイルがあります。別の名前を選んでください。"
+
+msgid "settings.transfer.export"
+msgstr "エクスポート"
+
+msgid "settings.transfer.export_notice"
+msgstr "JSONファイルに表示名とサーバーアドレスを含めます。共有前に機密情報が含まれていないことを確認してください。キー、Stream ID、承認履歴、自動開始設定は含めません。新しい.jsonファイルを選んでください。"
+
+msgid "settings.transfer.export_title"
+msgstr "設定のエクスポート"
+
+msgid "settings.transfer.import"
+msgstr "インポート"
+
+msgid "settings.transfer.import_notice"
+msgstr "追加する名前とサーバーアドレスを確認してください。既存の配信先や配信中の映像に影響はありません。下書きへの追加で保存や接続は行いません。自動開始はオフです。保存後にOBSでキーを登録してください。"
+
+msgid "settings.transfer.import_title"
+msgstr "読み込む設定の確認"
+
+msgid "settings.transfer.invalid"
+msgstr "JSONファイルの項目に不足、重複、未対応のものがないか確認してください。"
+
+msgid "settings.transfer.io"
+msgstr "ファイル選択画面を開けないか、ファイルにアクセスできません。"
+
+msgid "settings.transfer.path"
+msgstr "リンクやショートカットを含まない通常の.jsonファイルを選んでください。"
+
+msgid "settings.transfer.pending"
+msgstr "JSONファイルを選択"
+
+msgid "settings.transfer.pending_note"
+msgstr "システムのファイル選択画面で128 KiB以下のファイルを選んでください。"
+
+msgid "settings.transfer.plaintext"
+msgstr "保存前に平文送信への同意が必要な配信先が{count}件あります。"
+
+msgid "settings.transfer.saved"
+msgstr "新しいJSONファイルに書き出しました。"
+
+msgid "settings.transfer.stale"
+msgstr "設定が変更されました。ファイルを選び直してください。"
+
+msgid "settings.transfer.too_large"
+msgstr "128 KiB以下のJSONファイルを選んでください。"
+
+msgid "settings.transfer.unavailable"
+msgstr "変更を保存するか元に戻してください。"
+
+msgid "settings.transfer.unencrypted"
+msgstr "平文送信"
+
+msgid "settings.transfer.unsupported"
+msgstr "このフォルダーではファイルを一括で確定できません。別の場所を選んでください。"

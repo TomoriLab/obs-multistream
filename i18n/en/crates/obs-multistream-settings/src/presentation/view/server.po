@@ -1,0 +1,136 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.studio"
+msgstr "Paste the dedicated Premium or 4K server URL from CI.ME Studio. Keep the key separate. For Standard, use Amazon IVS and Multitrack Video in OBS."
+
+msgid "settings.connection.approve"
+msgstr "Accept risk and allow plaintext"
+
+msgid "settings.connection.automatic"
+msgstr "Auto-start"
+
+msgid "settings.connection.control"
+msgstr "Start mode"
+
+msgid "settings.connection.credentials"
+msgstr "Credentials"
+
+msgid "settings.connection.disabled"
+msgstr "Off"
+
+msgid "settings.connection.enabled"
+msgstr "On"
+
+msgid "settings.connection.encrypted"
+msgstr "Encryption on"
+
+msgid "settings.connection.endpoint"
+msgstr "Server URL"
+
+msgid "settings.connection.endpoint_accessible"
+msgstr "Public server URL"
+
+msgid "settings.connection.forget"
+msgstr "Delete key"
+
+msgid "settings.connection.heading"
+msgstr "Connection"
+
+msgid "settings.connection.independent_hint"
+msgstr "Streaming continues after OBS stops and does not inherit its delay."
+
+msgid "settings.connection.key_hint"
+msgstr "Save first. Enter the key and password in OBS only."
+
+msgid "settings.connection.key_ref"
+msgstr "Key linked"
+
+msgid "settings.connection.latency"
+msgstr "SRT latency"
+
+msgid "settings.connection.latency_ms"
+msgstr "Latency (ms)"
+
+msgid "settings.connection.link_hint"
+msgstr "Applies to the next OBS stream. Stream delay blocks auto-start."
+
+msgid "settings.connection.locked"
+msgstr "Stop in the dock before changing the server, credentials or control mode."
+
+msgid "settings.connection.missing"
+msgstr "Not set"
+
+msgid "settings.connection.mode"
+msgstr "Mode"
+
+msgid "settings.connection.name"
+msgstr "Name"
+
+msgid "settings.connection.plaintext_warning"
+msgstr "Without encryption, your stream and credentials may be exposed in transit."
+
+msgid "settings.connection.platform"
+msgstr "Platform"
+
+msgid "settings.connection.protocol"
+msgstr "Protocol"
+
+msgid "settings.connection.register_key"
+msgstr "Set key in OBS"
+
+msgid "settings.connection.replace_key"
+msgstr "Replace key in OBS"
+
+msgid "settings.connection.retries"
+msgstr "Auto-retry"
+
+msgid "settings.connection.retry_hint"
+msgstr "0–5 retries after a disconnect only."
+
+msgid "settings.connection.retry_limit"
+msgstr "Retry count"
+
+msgid "settings.connection.rtmp_hint"
+msgstr "Example rtmp://server.example.net/live · Keep the key out of the path."
+
+msgid "settings.connection.rtmps_hint"
+msgstr "Example rtmps://server.example.net/live · Never include keys or tokens."
+
+msgid "settings.connection.server"
+msgstr "Server"
+
+msgid "settings.connection.srt_hint"
+msgstr "Example srt://server.example.net:9000 · Caller only. Do not add options."
+
+msgid "settings.connection.srt_key_hint"
+msgstr "Enter the passphrase in OBS. Use only public data in the stream ID, even with encryption."
+
+msgid "settings.connection.timeout"
+msgstr "Connect timeout"
+
+msgid "settings.connection.timeout_ms"
+msgstr "Timeout (ms)"
+
+msgid "settings.connection.unencrypted"
+msgstr "Encryption off"
+
+msgid "settings.connection.withdraw"
+msgstr "Allow plaintext · Undo"
+
+msgid "settings.twitch.official"
+msgstr "Use Twitch RTMPS"
+
+msgid "settings.twitch.rekey"
+msgstr "After changing servers, save and register your Twitch key again in OBS."
+
+msgid "settings.twitch.server"
+msgstr "Use the public /app or /app/ path. Never append a stream key. Save first and register the key separately in OBS."

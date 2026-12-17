@@ -1,0 +1,136 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.studio"
+msgstr "CI.ME StudioのPremiumまたは4K専用サーバーURLを入力してください。キーは別に登録します。標準配信にはOBSでAmazon IVSとマルチトラックビデオを使用します。"
+
+msgid "settings.connection.approve"
+msgstr "リスクを理解して平文送信を許可"
+
+msgid "settings.connection.automatic"
+msgstr "自動開始"
+
+msgid "settings.connection.control"
+msgstr "開始方式"
+
+msgid "settings.connection.credentials"
+msgstr "認証情報"
+
+msgid "settings.connection.disabled"
+msgstr "オフ"
+
+msgid "settings.connection.enabled"
+msgstr "オン"
+
+msgid "settings.connection.encrypted"
+msgstr "暗号化オン"
+
+msgid "settings.connection.endpoint"
+msgstr "サーバー URL"
+
+msgid "settings.connection.endpoint_accessible"
+msgstr "公開サーバー URL"
+
+msgid "settings.connection.forget"
+msgstr "キーを削除"
+
+msgid "settings.connection.heading"
+msgstr "接続設定"
+
+msgid "settings.connection.independent_hint"
+msgstr "メイン配信が停止しても配信を続けます。OBSの配信遅延は適用されません。"
+
+msgid "settings.connection.key_hint"
+msgstr "保存後、OBSの保護された画面でキーとパスワードを入力してください。"
+
+msgid "settings.connection.key_ref"
+msgstr "キー参照あり"
+
+msgid "settings.connection.latency"
+msgstr "SRT 遅延"
+
+msgid "settings.connection.latency_ms"
+msgstr "遅延 (ms)"
+
+msgid "settings.connection.link_hint"
+msgstr "次回のメイン配信から適用されます。配信遅延が有効な場合は開始しません。"
+
+msgid "settings.connection.locked"
+msgstr "配信中です。サーバー・認証・制御方式を変更するには、ドックから停止してください。"
+
+msgid "settings.connection.missing"
+msgstr "未登録"
+
+msgid "settings.connection.mode"
+msgstr "方式"
+
+msgid "settings.connection.name"
+msgstr "名前"
+
+msgid "settings.connection.plaintext_warning"
+msgstr "暗号化しない場合、配信内容や認証情報が第三者に読み取られるおそれがあります。"
+
+msgid "settings.connection.platform"
+msgstr "プラットフォーム"
+
+msgid "settings.connection.protocol"
+msgstr "プロトコル"
+
+msgid "settings.connection.register_key"
+msgstr "OBSでキー登録"
+
+msgid "settings.connection.replace_key"
+msgstr "OBSでキー変更"
+
+msgid "settings.connection.retries"
+msgstr "自動再試行"
+
+msgid "settings.connection.retry_hint"
+msgstr "0〜5回 · 接続が切れた場合のみ再試行します。"
+
+msgid "settings.connection.retry_limit"
+msgstr "再試行回数"
+
+msgid "settings.connection.rtmp_hint"
+msgstr "例 rtmp://server.example.net/live · パスにストリームキーを入れないでください。"
+
+msgid "settings.connection.rtmps_hint"
+msgstr "例 rtmps://server.example.net/live · URLにキーやトークンを含めないでください。"
+
+msgid "settings.connection.server"
+msgstr "サーバー"
+
+msgid "settings.connection.srt_hint"
+msgstr "例 srt://server.example.net:9000 · caller専用です。URLにオプションを追加しないでください。"
+
+msgid "settings.connection.srt_key_hint"
+msgstr "パスフレーズはOBSで入力してください。暗号化時もストリームIDには公開情報のみを使ってください。"
+
+msgid "settings.connection.timeout"
+msgstr "接続タイムアウト"
+
+msgid "settings.connection.timeout_ms"
+msgstr "接続タイムアウト (ms)"
+
+msgid "settings.connection.unencrypted"
+msgstr "暗号化オフ"
+
+msgid "settings.connection.withdraw"
+msgstr "平文送信の許可を取り消す"
+
+msgid "settings.twitch.official"
+msgstr "Twitch RTMPSを適用"
+
+msgid "settings.twitch.rekey"
+msgstr "サーバーを変更したら、保存後にOBSでTwitchキーを再登録してください。"
+
+msgid "settings.twitch.server"
+msgstr "サーバーのパスは/appまたは/app/にしてください。URLにストリームキーを付けず、保存後にOBSで別途登録してください。"

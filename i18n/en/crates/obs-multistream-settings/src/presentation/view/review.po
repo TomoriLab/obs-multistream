@@ -1,0 +1,61 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.review.description"
+msgstr "Check destinations on the left. This checks saved settings and key status without connecting or authenticating."
+
+msgid "settings.review.drops"
+msgstr "Drops {count}"
+
+msgid "settings.review.excluded"
+msgstr "{count} excluded"
+
+msgid "settings.review.heading"
+msgstr "Selected destinations"
+
+msgid "settings.review.included"
+msgstr "Includes other active outputs. Check the main stream, network overhead and GPU limits separately."
+
+msgid "settings.review.main"
+msgstr "OBS main encoder"
+
+msgid "settings.review.next_start"
+msgstr "Next start"
+
+msgid "settings.review.no_drops"
+msgstr "Drops unavailable"
+
+msgid "settings.review.no_rate"
+msgstr "Bitrate unavailable"
+
+msgid "settings.review.profile"
+msgstr "{encoder} · {width}×{height} · {video} + {audio} kbps · Track {track}"
+
+msgid "settings.review.ready"
+msgstr "Ready"
+
+msgid "settings.review.start"
+msgstr "Start selected ({count})…"
+
+msgid "settings.review.status"
+msgstr "OBS outputs"
+
+msgid "settings.review.target"
+msgstr "Destination"
+
+msgid "settings.review.total"
+msgstr "HW video {video} (+{more_video}) · Audio {audio} (+{more_audio}) · Total {rate} Mbps"
+
+msgid "settings.review.unknown"
+msgstr "Excluded from totals: {count} using OBS encoders or awaiting updates."
+
+msgid "settings.review.verify"
+msgstr "Check encoder"

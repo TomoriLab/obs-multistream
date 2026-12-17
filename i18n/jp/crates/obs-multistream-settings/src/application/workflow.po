@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.error.changed_state"
+msgstr "配信状態が変化しました。再確認してください。"
+
+msgid "settings.error.field_locked"
+msgstr "この項目は編集できません。"
+
+msgid "settings.error.link_required"
+msgstr "メイン配信に連動した配信先でのみ使用できます。"
+
+msgid "settings.error.main_locked"
+msgstr "メイン配信エンコーダーの値はロックされています。"
+
+msgid "settings.error.main_preset"
+msgstr "メイン配信のエンコーダーはプリセットとして保存できません。"
+
+msgid "settings.error.no_eligible"
+msgstr "現在開始できる配信先がありません。"
+
+msgid "settings.error.numeric"
+msgstr "数値の形式と範囲を確認してください。"
+
+msgid "settings.error.preset_in_use"
+msgstr "使用中のプリセットは先に紐付けを解除してください。"
+
+msgid "settings.error.preset_invalid"
+msgstr "プリセットを確認してください。"
+
+msgid "settings.error.preset_limit"
+msgstr "新しいプリセットの名前と数を確認してください。"
+
+msgid "settings.error.select_destination"
+msgstr "配信先を選択してください。"
+
+msgid "settings.error.stop_first"
+msgstr "先に配信を停止してください。"
+
+msgid "settings.error.target_limit"
+msgstr "これ以上配信先を追加できません。"
+
+msgid "settings.target.duplicate_numbered"
+msgstr "{name} のコピー {number}"
+
+msgid "settings.target.new"
+msgstr "新規配信先"
+
+msgid "settings.target.new_numbered"
+msgstr "新規配信先 {number}"

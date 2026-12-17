@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.policy"
+msgstr "CI.MEでは誰でもYouTubeと同時配信できます。その他の配信先ではStudioで同時配信を有効にする必要があり、手数料率が8ポイント上がります。パートナーと創設メンバーはYouTube以外での同時配信・交差配信が制限されます。"
+
+msgid "settings.encoder.auto"
+msgstr "自動（HW）"
+
+msgid "settings.encoder.main"
+msgstr "OBSメイン"
+
+msgid "settings.platform.chzzk"
+msgstr "CHZZK"
+
+msgid "settings.platform.cime"
+msgstr "CI.ME"
+
+msgid "settings.platform.custom"
+msgstr "カスタム"
+
+msgid "settings.platform.twitch"
+msgstr "Twitch"
+
+msgid "settings.status.failed"
+msgstr "エラー"
+
+msgid "settings.status.idle"
+msgstr "待機中"
+
+msgid "settings.status.live"
+msgstr "配信中"
+
+msgid "settings.status.retry"
+msgstr "再試行待機"
+
+msgid "settings.status.starting"
+msgstr "接続中"
+
+msgid "settings.status.stopping"
+msgstr "停止中"
+
+msgid "settings.status.unknown"
+msgstr "要確認"
+
+msgid "settings.twitch.advanced"
+msgstr "Enhanced Broadcastingと2K（1440p）配信は、OBSのメイン配信サービスでTwitchを選び、Enhanced Broadcastingを有効にしてください。"
+
+msgid "settings.twitch.advanced_title"
+msgstr "OBSのメイン配信で設定"
+
+msgid "settings.twitch.policy"
+msgstr "Twitchでの視聴体験と交流を他の配信先と同等以上に保ってください。別の同時配信先への誘導や、他サービスと統合したチャットやアクティビティの配信画面への表示は禁止です。"
+
+msgid "settings.twitch.policy_title"
+msgstr "Twitchの同時配信ルール"
+
+msgid "settings.twitch.vod"
+msgstr "VOD専用の音声トラックはOBSの出力設定で指定してください。この配信先では音声を1トラック送信します。"

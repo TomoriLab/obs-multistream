@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.applied"
+msgstr "下書きに適用しました。保存前にStudioのURLを確認してください。キーとOBSの出力は変更していません。"
+
+msgid "settings.connection.name_accessible"
+msgstr "配信先名"
+
+msgid "settings.error.check_platform"
+msgstr "プラットフォームとエンコーダーを確認してください。"
+
+msgid "settings.error.connection"
+msgstr "OBSとの接続を確認してください。"
+
+msgid "settings.error.expired"
+msgstr "要求の有効期限が切れました。"
+
+msgid "settings.error.no_recommendation"
+msgstr "OBSの出力または下書きが変更されました。推奨設定をもう一度確認してください。"
+
+msgid "settings.error.numeric_undo"
+msgstr "無効な数値項目を修正するか、変更をキャンセルしてください。"
+
+msgid "settings.error.preset_missing"
+msgstr "プリセットが見つかりません。"
+
+msgid "settings.error.random_id"
+msgstr "新しい識別子を作成できません。"
+
+msgid "settings.error.send"
+msgstr "設定の送信に失敗"
+
+msgid "settings.event.select_destination"
+msgstr "配信先を選択してください。"
+
+msgid "settings.event.select_target"
+msgstr "配信先を選択してください。"
+
+msgid "settings.limits.draft"
+msgstr "保存すると次の配信開始から上限の変更が反映されます。"
+
+msgid "settings.limits.invalid"
+msgstr "上り速度と予約帯域幅を確認し、映像セッション数を0～32で入力してください。"
+
+msgid "settings.notice.pending"
+msgstr "OBSからの応答を待っています。"
+
+msgid "settings.notice.profile_applied"
+msgstr "この配信先の下書きに反映しました。他の配信先とOBSの基本設定は維持されます。"
+
+msgid "settings.notice.single_applied"
+msgstr "OBSの出力に対応するフレームレートでこの下書きに適用しました。"
+
+msgid "settings.recommend.invalid_budget"
+msgstr "速度2項目はMbps単位で小数第3位まで、セッション数は0～32で入力してください。不明な場合は3項目すべてを空欄にしてください。"
+
+msgid "settings.twitch.applied"
+msgstr "下書きにのみ適用しました。Twitchアドレス、キー、GPU、音声トラックは変更していません。"
+
+msgid "settings.twitch.server_applied"
+msgstr "公式RTMPSアドレスを下書きに適用しました。保存後にOBSでキーを登録してください。"

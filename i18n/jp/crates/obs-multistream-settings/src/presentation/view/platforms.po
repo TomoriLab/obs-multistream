@@ -1,0 +1,172 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.capacity"
+msgstr "上り速度とハードウェアの上限"
+
+msgid "settings.cime.protocol"
+msgstr "CI.MEの配信先にはSRTを使用できません。Studioのアドレスに合わせてRTMPまたはRTMPSを選んでください。"
+
+msgid "settings.limits.clear"
+msgstr "上限を解除"
+
+msgid "settings.limits.description"
+msgstr "上り速度の80%からメイン配信などの使用量を引きます。保存しても配信は続きます。"
+
+msgid "settings.limits.profile"
+msgstr "上限 · {kbps} kbps · 映像{sessions}セッション"
+
+msgid "settings.limits.unset"
+msgstr "上限なし"
+
+msgid "settings.limits.use"
+msgstr "プロファイルの上限に設定"
+
+msgid "settings.recommend.apply"
+msgstr "下書きに反映"
+
+msgid "settings.recommend.audio_mismatch"
+msgstr "OBSのサンプルレートは推奨値と異なります。"
+
+msgid "settings.recommend.available"
+msgstr "選択可能"
+
+msgid "settings.recommend.best"
+msgstr "{name} · 推奨"
+
+msgid "settings.recommend.budget"
+msgstr "利用可能 {rate} Mbps · {result}"
+
+msgid "settings.recommend.cadence"
+msgstr "OBSの出力またはその半分が30、60 fpsか各値の1000/1001倍に対応する必要があります。それ以外は手動で設定してください。"
+
+msgid "settings.recommend.chzzk"
+msgstr "1080p · 8,000 kbps · キーフレーム1秒 · B0 · AAC 192 kbps · 48 kHz推奨。変更後は配信先を再確認してください。"
+
+msgid "settings.recommend.comparison_only"
+msgstr "比較のみ"
+
+msgid "settings.recommend.description"
+msgstr "H.264配信を2件追加する場合の比較です。選択中の配信先だけに適用します。"
+
+msgid "settings.recommend.draft"
+msgstr "下書き · {width}×{height} · {fps} fps · 映像 {video} + 音声 {audio} kbps · トラック{track}"
+
+msgid "settings.recommend.dual_source"
+msgstr "この比較案には1920 × 1080以上の入力と、60または59.94 fpsでの出力が必要です。"
+
+msgid "settings.recommend.estimate"
+msgstr "Mbpsと利用可能なセッション数（0～32）を入力してください。"
+
+msgid "settings.recommend.fps"
+msgstr "下書きにのみ適用し、OBSのフレームレートとサンプルレートは変更しません。"
+
+msgid "settings.recommend.full"
+msgstr "画質優先"
+
+msgid "settings.recommend.hardware"
+msgstr "エンコード画面で利用できるハードウェアエンコーダーを選んでください。"
+
+msgid "settings.recommend.hdr"
+msgstr "推奨設定はSDR用です。HDRはエンコード画面で手動設定してください。"
+
+msgid "settings.recommend.heading"
+msgstr "CHZZKとYouTubeへの同時配信"
+
+msgid "settings.recommend.hold"
+msgstr "開始保留"
+
+msgid "settings.recommend.individual"
+msgstr "{platform} · H.264推奨値（kbps）"
+
+msgid "settings.recommend.invalid"
+msgstr "配信先のエンコード設定とプリセットを確認してください。"
+
+msgid "settings.recommend.lower"
+msgstr "帯域を節約"
+
+msgid "settings.recommend.main"
+msgstr "メインエンコーダーの設定はOBSで管理します。"
+
+msgid "settings.recommend.no_match"
+msgstr "拡大せずに適用できる推奨設定がありません。エンコード画面で手動設定してください。"
+
+msgid "settings.recommend.no_platform"
+msgstr "接続画面でCHZZK、YouTube、CI.ME、Twitchのいずれかを選んでください。"
+
+msgid "settings.recommend.over_budget"
+msgstr "入力した上り速度または映像セッション数の上限を超える設定は選択できません。"
+
+msgid "settings.recommend.pending"
+msgstr "OBSの応答を待っています。"
+
+msgid "settings.recommend.reserved"
+msgstr "メイン・他 (Mbps)"
+
+msgid "settings.recommend.sessions"
+msgstr "追加配信用HWセッション"
+
+msgid "settings.recommend.sessions_needed"
+msgstr "映像 {count}本 · 音声 2本"
+
+msgid "settings.recommend.shared"
+msgstr "映像を共有"
+
+msgid "settings.recommend.shared_details"
+msgstr "1080p{fps} · 8,000 kbps · 1秒 B0"
+
+msgid "settings.recommend.srt"
+msgstr "SRTはカスタム設定のみ対応しています。"
+
+msgid "settings.recommend.stereo"
+msgstr "AACの推奨値はステレオ用です。他のチャンネル構成では手動設定してください。"
+
+msgid "settings.recommend.stop"
+msgstr "CHZZKの配信を停止し、新しい配信URLを確認してから変更してください。"
+
+msgid "settings.recommend.summary"
+msgstr "CHZZKは1080p、8 Mbpsです。映像の共有には同じGPU設定が必要で、YouTubeの推奨値とは異なります。"
+
+msgid "settings.recommend.unknown"
+msgstr "OBSの出力形式を確認できません。エンコード画面で手動設定してください。"
+
+msgid "settings.recommend.upload"
+msgstr "上り速度 (Mbps)"
+
+msgid "settings.recommend.verify"
+msgstr "共有条件を確認"
+
+msgid "settings.recommend.waiting"
+msgstr "保留"
+
+msgid "settings.recommend.youtube"
+msgstr "RTMPS · キーフレーム2秒 · B2 · ステレオAAC 128 kbps · 44.1 kHz推奨。"
+
+msgid "settings.twitch.audio"
+msgstr "AAC-LC · 推奨{recommended} kbps · 最大{max} kbps · TwitchではAACのサンプルレートに制限はありません。"
+
+msgid "settings.twitch.audio_limit"
+msgstr "下書きの音声ビットレートがTwitchの上限を超えています。"
+
+msgid "settings.twitch.cadence"
+msgstr "Twitch推奨値は25、30、50、60 fpsと29.97、59.94 fpsです。OBS出力と同じか半分のレートを使用します。"
+
+msgid "settings.twitch.draft"
+msgstr "推奨値はこの配信先の下書きにのみ適用します。サーバー、ストリームキー、OBS設定は変更しません。"
+
+msgid "settings.twitch.protocol"
+msgstr "Twitchの配信先にはSRTを使用できません。RTMPSを選び、キーはOBSで別途登録してください。"
+
+msgid "settings.twitch.regular"
+msgstr "H.264単一配信 · CBR · キーフレーム{seconds}秒 · B{frames} · NVENC指定時は品質優先（P5）"
+
+msgid "settings.twitch.stereo"
+msgstr "Twitchはモノラルとステレオに対応します。このプラグインの推奨値にはステレオが必要です。"

@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.action.cancel"
+msgstr "Cancel"
+
+msgid "settings.action.close"
+msgstr "Discard and close"
+
+msgid "settings.action.close_pending"
+msgstr "Close anyway"
+
+msgid "settings.action.duplicate"
+msgstr "Duplicate"
+
+msgid "settings.action.forget"
+msgstr "Delete key"
+
+msgid "settings.action.preset_remove"
+msgstr "Delete preset"
+
+msgid "settings.action.preset_update"
+msgstr "Update preset"
+
+msgid "settings.action.remove_target"
+msgstr "Delete"
+
+msgid "settings.action.revert"
+msgstr "Revert"
+
+msgid "settings.action.save"
+msgstr "Save settings"
+
+msgid "settings.action.start_selected"
+msgstr "Start selected"
+
+msgid "settings.action.undo"
+msgstr "Revert"
+
+msgid "settings.action.use_shared"
+msgstr "Apply to draft"
+
+msgid "settings.confirm.close"
+msgstr "Discard unsaved changes and close the settings window?"
+
+msgid "settings.confirm.close_pending"
+msgstr "Waiting for OBS to respond. Close the settings window?"
+
+msgid "settings.confirm.delete"
+msgstr "Delete this destination and its key? You can undo this before saving."
+
+msgid "settings.confirm.forget"
+msgstr "Remove saved credentials? A new key will be required to start again."
+
+msgid "settings.confirm.preset_remove"
+msgstr "Delete this preset?"
+
+msgid "settings.confirm.preset_update"
+msgstr "Update this destination and {count} others using this preset? Active streams change on their next start."
+
+msgid "settings.confirm.revert"
+msgstr "Revert all unsaved changes?"
+
+msgid "settings.confirm.shared"
+msgstr "8 Mbps, 1 s and B0 differ from YouTube guidance. Verify ingest compatibility before use."
+
+msgid "settings.confirm.start"
+msgstr "Start {start} · Skip {excluded}. Independent streams ignore OBS stream delay."
+
+msgid "settings.connection.independent"
+msgstr "Independent"
+
+msgid "settings.connection.linked"
+msgstr "Follow OBS"
+
+msgid "settings.empty.control"
+msgstr "Start each destination separately or follow the main OBS stream."
+
+msgid "settings.empty.heading"
+msgstr "Add your first destination."
+
+msgid "settings.empty.key"
+msgstr "Save your server and encoding settings, then register the stream key in OBS."
+
+msgid "settings.error.check_endpoint"
+msgstr "Check the public server URL and plaintext approval."
+
+msgid "settings.error.check_fields"
+msgstr "Check for duplicate names and invalid encoder values."
+
+msgid "settings.error.check_input"
+msgstr "Check your input values."
+
+msgid "settings.footer.pending"
+msgstr "Waiting for OBS"
+
+msgid "settings.footer.saved"
+msgstr "Streams and recordings continue when you close settings."
+
+msgid "settings.footer.unsaved"
+msgstr "You have unsaved changes."
+
+msgid "settings.preflight.heading"
+msgstr "Preflight"
+
+msgid "settings.sidebar.add"
+msgstr "Add destination"
+
+msgid "settings.sidebar.delayed"
+msgstr "OBS · Delayed"
+
+msgid "settings.sidebar.demo"
+msgstr "Demo · Offline"
+
+msgid "settings.sidebar.heading"
+msgstr "Destinations"
+
+msgid "settings.sidebar.inspect"
+msgstr "Check · {count}"
+
+msgid "settings.sidebar.live_count"
+msgstr "Live {count}"
+
+msgid "settings.sidebar.new"
+msgstr "New"
+
+msgid "settings.sidebar.offline"
+msgstr "OBS · Offline"
+
+msgid "settings.sidebar.online"
+msgstr "OBS · Live"
+
+msgid "settings.sidebar.select"
+msgstr "Include {name} when starting"
+
+msgid "settings.tab.connection"
+msgstr "Server"
+
+msgid "settings.tab.encoding"
+msgstr "Encoding"
+
+msgid "settings.tab.recommend"
+msgstr "Recommendations"
+
+msgid "settings.tab.review"
+msgstr "Review"
+
+msgid "settings.theme.dark"
+msgstr "Dark appearance"
+
+msgid "settings.theme.label"
+msgstr "Theme"
+
+msgid "settings.theme.light"
+msgstr "Light appearance"
+
+msgid "settings.theme.system"
+msgstr "Match system appearance"
+
+msgid "settings.transfer.approve"
+msgstr "{name} needs approval for unencrypted streaming."
+
+msgid "settings.window.accessible"
+msgstr "OBS Multistream settings"
+
+msgid "settings.window.heading"
+msgstr "Stream settings"

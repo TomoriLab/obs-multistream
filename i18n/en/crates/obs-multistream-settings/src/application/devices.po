@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.error.device_busy"
+msgstr "Wait for device detection to finish."
+
+msgid "settings.error.device_missing"
+msgstr "The saved GPU is unavailable. Select a device from the list."
+
+msgid "settings.error.select_target"
+msgstr "Select a destination."
+
+msgid "settings.error.stop_before_edit"
+msgstr "URL and control mode can be changed after stopping."
+
+msgid "settings.error.unsupported_device"
+msgstr "Encoder does not support the selected device."

@@ -1,0 +1,61 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.review.description"
+msgstr "左の一覧で配信先を選んでください。保存した設定とキーの登録状況のみを確認し、接続や認証は行いません。"
+
+msgid "settings.review.drops"
+msgstr "ドロップ {count}"
+
+msgid "settings.review.excluded"
+msgstr "{count}件除外"
+
+msgid "settings.review.heading"
+msgstr "選択した配信先"
+
+msgid "settings.review.included"
+msgstr "既存の追加配信先を含みます。メイン配信自体、転送オーバーヘッド、ドライバーのセッション上限は別途確認してください。"
+
+msgid "settings.review.main"
+msgstr "メインエンコーダーを使用"
+
+msgid "settings.review.next_start"
+msgstr "次回開始時に変更予定"
+
+msgid "settings.review.no_drops"
+msgstr "ドロップ計測不可"
+
+msgid "settings.review.no_rate"
+msgstr "ビットレート計測不可"
+
+msgid "settings.review.profile"
+msgstr "{encoder} · {width}×{height} · {video} + {audio} kbps · トラック {track}"
+
+msgid "settings.review.ready"
+msgstr "開始可能"
+
+msgid "settings.review.start"
+msgstr "{count}件を開始…"
+
+msgid "settings.review.status"
+msgstr "OBS 出力状態"
+
+msgid "settings.review.target"
+msgstr "対象"
+
+msgid "settings.review.total"
+msgstr "HW映像 {video} (+{more_video}) · 音声 {audio} (+{more_audio}) · 合計 {rate} Mbps"
+
+msgid "settings.review.unknown"
+msgstr "メインエンコーダーを再利用中または変更待ちの {count} 件は合計から除外されます。"
+
+msgid "settings.review.verify"
+msgstr "エンコーダー要確認"

@@ -1,0 +1,172 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.capacity"
+msgstr "Upload and hardware limits"
+
+msgid "settings.cime.protocol"
+msgstr "CI.ME destinations cannot use SRT here. Match RTMP or RTMPS to the Studio address."
+
+msgid "settings.limits.clear"
+msgstr "Remove limits"
+
+msgid "settings.limits.description"
+msgstr "Saving sets a profile budget of 80% of upload minus reserved traffic. Live streams keep running."
+
+msgid "settings.limits.profile"
+msgstr "Profile · {kbps} kbps · Session limit {sessions}."
+
+msgid "settings.limits.unset"
+msgstr "No profile limit."
+
+msgid "settings.limits.use"
+msgstr "Set profile limits"
+
+msgid "settings.recommend.apply"
+msgstr "Apply"
+
+msgid "settings.recommend.audio_mismatch"
+msgstr "OBS uses a different sample rate."
+
+msgid "settings.recommend.available"
+msgstr "Fits budget"
+
+msgid "settings.recommend.best"
+msgstr "{name} · Recommended"
+
+msgid "settings.recommend.budget"
+msgstr "{rate} Mbps available · {result}"
+
+msgid "settings.recommend.cadence"
+msgstr "Full or half the OBS rate must match 30, 60 or their 1000/1001 variants. Use Encoding for other rates."
+
+msgid "settings.recommend.chzzk"
+msgstr "1080p · 8,000 kbps · 1 s keyframes · B0 · AAC 192 kbps at 48 kHz. Verify the new server after edits."
+
+msgid "settings.recommend.comparison_only"
+msgstr "Estimate only"
+
+msgid "settings.recommend.description"
+msgstr "Compare two additional H.264 streams. Each action edits only the selected destination."
+
+msgid "settings.recommend.draft"
+msgstr "Draft · {width}×{height} · {fps} fps · {video} + {audio} kbps · Track {track}"
+
+msgid "settings.recommend.dual_source"
+msgstr "Both streams require at least 1920 × 1080 input and 60 or 59.94 fps after division."
+
+msgid "settings.recommend.estimate"
+msgstr "Enter Mbps and 0–32 available sessions."
+
+msgid "settings.recommend.fps"
+msgstr "Only this draft changes. OBS frame and sample rates stay unchanged."
+
+msgid "settings.recommend.full"
+msgstr "Full quality"
+
+msgid "settings.recommend.hardware"
+msgstr "Choose an available hardware encoder in Encoding."
+
+msgid "settings.recommend.hdr"
+msgstr "These profiles are for SDR. Use Encoding for manual settings."
+
+msgid "settings.recommend.heading"
+msgstr "CHZZK and YouTube simulcast"
+
+msgid "settings.recommend.hold"
+msgstr "Hold"
+
+msgid "settings.recommend.individual"
+msgstr "{platform} · H.264 recommendations (kbps)"
+
+msgid "settings.recommend.invalid"
+msgstr "Check this destination’s encoding or preset first."
+
+msgid "settings.recommend.lower"
+msgstr "Save bandwidth"
+
+msgid "settings.recommend.main"
+msgstr "OBS manages the main encoder settings."
+
+msgid "settings.recommend.no_match"
+msgstr "No listed mode fits this output without upscaling. Use Encoding for manual settings."
+
+msgid "settings.recommend.no_platform"
+msgstr "Choose CHZZK, YouTube, CI.ME or Twitch in Server."
+
+msgid "settings.recommend.over_budget"
+msgstr "Some profiles exceed your upload or video session budget."
+
+msgid "settings.recommend.pending"
+msgstr "Waiting for OBS."
+
+msgid "settings.recommend.reserved"
+msgstr "Main + other (Mbps)"
+
+msgid "settings.recommend.sessions"
+msgstr "Plugin HW sessions"
+
+msgid "settings.recommend.sessions_needed"
+msgstr "{count} video · 2 audio"
+
+msgid "settings.recommend.shared"
+msgstr "Share video"
+
+msgid "settings.recommend.shared_details"
+msgstr "1080p{fps} · 8,000 kbps · 1s B0"
+
+msgid "settings.recommend.srt"
+msgstr "SRT supports custom settings only."
+
+msgid "settings.recommend.stereo"
+msgstr "AAC recommendations require stereo. Use Encoding for other channel layouts."
+
+msgid "settings.recommend.stop"
+msgstr "Stop the CHZZK stream and verify the new stream URL before making changes."
+
+msgid "settings.recommend.summary"
+msgstr "CHZZK uses 1080p at 8 Mbps. Sharing requires matching GPU settings and differs from YouTube guidance."
+
+msgid "settings.recommend.unknown"
+msgstr "OBS output format unavailable. Use Encoding for manual settings."
+
+msgid "settings.recommend.upload"
+msgstr "Upload (Mbps)"
+
+msgid "settings.recommend.verify"
+msgstr "Check sharing"
+
+msgid "settings.recommend.waiting"
+msgstr "On hold"
+
+msgid "settings.recommend.youtube"
+msgstr "RTMPS · 2 s keyframes · B2 · Stereo AAC 128 kbps at 44.1 kHz recommended."
+
+msgid "settings.twitch.audio"
+msgstr "AAC-LC · {recommended} kbps recommended, {max} kbps maximum. Twitch accepts any AAC sample rate."
+
+msgid "settings.twitch.audio_limit"
+msgstr "The draft audio bitrate exceeds Twitch’s maximum."
+
+msgid "settings.twitch.cadence"
+msgstr "Twitch profiles use 25, 30, 50 or 60 fps, including 29.97 and 59.94. Use the full or half OBS rate."
+
+msgid "settings.twitch.draft"
+msgstr "A recommendation edits this destination only. Your server, stream key and OBS settings stay unchanged."
+
+msgid "settings.twitch.protocol"
+msgstr "This Twitch destination cannot use SRT. Choose RTMPS and register the key separately in OBS."
+
+msgid "settings.twitch.regular"
+msgstr "Single H.264 stream · CBR · {seconds} s keyframes · B{frames}. Selecting NVENC applies Quality (P5)."
+
+msgid "settings.twitch.stereo"
+msgstr "Twitch supports mono and stereo. The plugin’s presets require stereo."

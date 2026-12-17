@@ -1,0 +1,106 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.error.already_running"
+msgstr "すでに実行中または切り替え中です。"
+
+msgid "settings.error.audio_track"
+msgstr "オーディオトラックを確認してください。"
+
+msgid "settings.error.busy"
+msgstr "進行中の操作があります。"
+
+msgid "settings.error.check_status"
+msgstr "OBSの出力状態をもう一度確認してください。"
+
+msgid "settings.error.draft_mismatch"
+msgstr "現在編集中の設定と一致しません。"
+
+msgid "settings.error.encoding_invalid"
+msgstr "エンコード設定が正しくありません。"
+
+msgid "settings.error.hardware_missing"
+msgstr "利用可能なハードウェアエンコーダーがありません。"
+
+msgid "settings.error.id_exhausted"
+msgstr "コマンドIDの上限を超えました。"
+
+msgid "settings.error.invalid_config"
+msgstr "設定が正しくありません。"
+
+msgid "settings.error.key_required"
+msgstr "ストリームキーまたは認証情報がありません。"
+
+msgid "settings.error.live_edit"
+msgstr "配信中に変更できるのは名前とエンコード設定だけです。"
+
+msgid "settings.error.main_delayed"
+msgstr "配信遅延が有効なため、連動する配信先を開始できません。"
+
+msgid "settings.error.main_offline"
+msgstr "メイン配信が開始されていません。"
+
+msgid "settings.error.main_requires_link"
+msgstr "メインエンコーダーは連動配信先でのみ使用できます。"
+
+msgid "settings.error.previous_request"
+msgstr "前のリクエストを処理しています。"
+
+msgid "settings.error.qsv_rate"
+msgstr "Quick Sync は 65,535 kbps 以下に設定してください。"
+
+msgid "settings.error.rejected"
+msgstr "リクエストが拒否されました。"
+
+msgid "settings.error.remote_change"
+msgstr "設定が別の場所で変更されました。変更を破棄して再読み込みしてください。"
+
+msgid "settings.error.request_pending"
+msgstr "リクエストを処理中です。"
+
+msgid "settings.error.reserved_command"
+msgstr "このリクエストはクライアントから送信できません。"
+
+msgid "settings.error.revision_conflict"
+msgstr "外部の変更と競合しました。元に戻してから再保存してください。"
+
+msgid "settings.error.save_before_key"
+msgstr "変更を保存してから認証情報を管理してください。"
+
+msgid "settings.error.save_before_start"
+msgstr "未保存の変更があるため開始できません。"
+
+msgid "settings.error.saved_target_required"
+msgstr "認証情報は保存済みの配信先でのみ変更できます。"
+
+msgid "settings.error.select_start"
+msgstr "開始する配信先を選択してください。"
+
+msgid "settings.error.stale_selection"
+msgstr "配信先が変更されました。もう一度確認してください。"
+
+msgid "settings.error.state_missing"
+msgstr "配信先の状態を確認できません。"
+
+msgid "settings.error.stop_before_delete"
+msgstr "実行中または処理中の配信先は削除できません。"
+
+msgid "settings.error.stop_before_key"
+msgstr "実行中または処理中の配信先の認証情報は変更できません。"
+
+msgid "settings.error.stop_chzzk"
+msgstr "CHZZKの配信を停止し、新しい配信URLを確認してから設定を変更してください。"
+
+msgid "settings.error.target_missing"
+msgstr "配信先が見つかりません。"
+
+msgid "settings.error.unsaved"
+msgstr "未保存の変更があります。"

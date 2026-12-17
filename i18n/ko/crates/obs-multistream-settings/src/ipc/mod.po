@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.demo.changed"
+msgstr "체험 모드 · 현재 창에서만 변경했습니다."
+
+msgid "settings.demo.chzzk"
+msgstr "치지직"
+
+msgid "settings.demo.key_disabled"
+msgstr "키 관리는 OBS에서 설정 창을 열어 사용하세요."
+
+msgid "settings.demo.relay"
+msgstr "중계 센터"

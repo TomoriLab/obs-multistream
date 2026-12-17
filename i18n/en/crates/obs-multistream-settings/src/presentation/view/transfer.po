@@ -1,0 +1,103 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.transfer.append"
+msgstr "Add to draft"
+
+msgid "settings.transfer.appended"
+msgstr "Added to draft. Review before saving."
+
+msgid "settings.transfer.capacity"
+msgstr "Keep up to 32 destinations and 32 presets per profile."
+
+msgid "settings.transfer.choose"
+msgstr "Choose new file"
+
+msgid "settings.transfer.counts"
+msgstr "Destinations · {targets}     Presets · {presets}"
+
+msgid "settings.transfer.error_encoding"
+msgstr "Check the encoding settings and start mode."
+
+msgid "settings.transfer.error_endpoint"
+msgstr "Check the server address and protocol."
+
+msgid "settings.transfer.error_name"
+msgstr "Check destination and preset names for invalid characters or duplicates."
+
+msgid "settings.transfer.error_preset"
+msgstr "A destination refers to a missing preset."
+
+msgid "settings.transfer.error_retry"
+msgstr "Retry count must be between 0 and 5."
+
+msgid "settings.transfer.error_srt"
+msgstr "Check SRT latency and connection timeout."
+
+msgid "settings.transfer.error_version"
+msgstr "Choose a version 1 OBS Multistream export."
+
+msgid "settings.transfer.exists"
+msgstr "File already exists. Choose a new name."
+
+msgid "settings.transfer.export"
+msgstr "Export"
+
+msgid "settings.transfer.export_notice"
+msgstr "The JSON file includes display names and server addresses. Check that they contain no secrets before sharing. Keys, Stream IDs, approvals and automatic start settings are excluded. Choose a new .json file."
+
+msgid "settings.transfer.export_title"
+msgstr "Export settings"
+
+msgid "settings.transfer.import"
+msgstr "Import"
+
+msgid "settings.transfer.import_notice"
+msgstr "Review the new names and server addresses. Existing destinations and live streams stay unchanged. Adding to the draft does not save or connect. Automatic start is off. Set credentials in OBS after saving."
+
+msgid "settings.transfer.import_title"
+msgstr "Review imported settings"
+
+msgid "settings.transfer.invalid"
+msgstr "Check the JSON file for missing, duplicate or unsupported fields."
+
+msgid "settings.transfer.io"
+msgstr "Could not open the file dialog or access the file."
+
+msgid "settings.transfer.path"
+msgstr "Choose a regular .json file without links or shortcuts."
+
+msgid "settings.transfer.pending"
+msgstr "Choose a JSON file"
+
+msgid "settings.transfer.pending_note"
+msgstr "Use the system file dialog. Files are limited to 128 KiB."
+
+msgid "settings.transfer.plaintext"
+msgstr "Unencrypted destinations requiring approval before saving · {count}"
+
+msgid "settings.transfer.saved"
+msgstr "Exported to a new JSON file."
+
+msgid "settings.transfer.stale"
+msgstr "Settings changed. Choose the file again."
+
+msgid "settings.transfer.too_large"
+msgstr "Choose a JSON file up to 128 KiB."
+
+msgid "settings.transfer.unavailable"
+msgstr "Save or discard edits first."
+
+msgid "settings.transfer.unencrypted"
+msgstr "Unencrypted transport"
+
+msgid "settings.transfer.unsupported"
+msgstr "Choose another folder to save the new file safely."

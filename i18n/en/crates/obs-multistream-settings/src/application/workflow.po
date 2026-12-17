@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.error.changed_state"
+msgstr "Streaming status changed. Check again."
+
+msgid "settings.error.field_locked"
+msgstr "This field cannot be edited."
+
+msgid "settings.error.link_required"
+msgstr "Only available for destinations linked to the main stream."
+
+msgid "settings.error.main_locked"
+msgstr "Main stream encoder values are locked."
+
+msgid "settings.error.main_preset"
+msgstr "The main encoder can't be saved as a preset."
+
+msgid "settings.error.no_eligible"
+msgstr "No destinations available to start."
+
+msgid "settings.error.numeric"
+msgstr "Check the number format and range."
+
+msgid "settings.error.preset_in_use"
+msgstr "Detach the preset before deleting it."
+
+msgid "settings.error.preset_invalid"
+msgstr "Check the preset."
+
+msgid "settings.error.preset_limit"
+msgstr "Check the new preset name and preset limit."
+
+msgid "settings.error.select_destination"
+msgstr "Select a destination."
+
+msgid "settings.error.stop_first"
+msgstr "Stop streaming first."
+
+msgid "settings.error.target_limit"
+msgstr "Cannot add more destinations."
+
+msgid "settings.target.duplicate_numbered"
+msgstr "{name} copy {number}"
+
+msgid "settings.target.new"
+msgstr "New destination"
+
+msgid "settings.target.new_numbered"
+msgstr "New destination {number}"

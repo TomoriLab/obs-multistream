@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.policy"
+msgstr "CI.ME allows everyone to simulcast to YouTube. Other platforms require opt-in in Studio and raise the fee by 8 percentage points. Partners and founding streamers face restrictions on simultaneous and cross-platform streaming outside YouTube."
+
+msgid "settings.encoder.auto"
+msgstr "Auto (HW)"
+
+msgid "settings.encoder.main"
+msgstr "OBS main"
+
+msgid "settings.platform.chzzk"
+msgstr "CHZZK"
+
+msgid "settings.platform.cime"
+msgstr "CI.ME"
+
+msgid "settings.platform.custom"
+msgstr "Custom"
+
+msgid "settings.platform.twitch"
+msgstr "Twitch"
+
+msgid "settings.status.failed"
+msgstr "Error"
+
+msgid "settings.status.idle"
+msgstr "Idle"
+
+msgid "settings.status.live"
+msgstr "Live"
+
+msgid "settings.status.retry"
+msgstr "Retrying"
+
+msgid "settings.status.starting"
+msgstr "Connecting"
+
+msgid "settings.status.stopping"
+msgstr "Stopping"
+
+msgid "settings.status.unknown"
+msgstr "Check status"
+
+msgid "settings.twitch.advanced"
+msgstr "For Enhanced Broadcasting and 2K (1440p), select Twitch as the main OBS service and enable Enhanced Broadcasting."
+
+msgid "settings.twitch.advanced_title"
+msgstr "Use the main OBS stream"
+
+msgid "settings.twitch.policy"
+msgstr "Give Twitch viewers at least the same experience and interaction as other audiences. Don’t direct them to another simulcast or show combined chat or activity from other platforms on your Twitch stream."
+
+msgid "settings.twitch.policy_title"
+msgstr "Simulcasting on Twitch"
+
+msgid "settings.twitch.vod"
+msgstr "Set up a separate Twitch VOD audio track in OBS Output settings. This destination sends one audio track."

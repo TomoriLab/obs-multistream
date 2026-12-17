@@ -1,0 +1,73 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.adaptive"
+msgstr "{height}p{fps} · Adaptive · {keyframe} s keyframes · AAC ≤ {audio} kbps"
+
+msgid "settings.cime.apply_premium"
+msgstr "Apply Premium to draft"
+
+msgid "settings.cime.audio"
+msgstr "Stereo AAC {kbps} kbps · {khz} kHz"
+
+msgid "settings.cime.balanced"
+msgstr "Balanced"
+
+msgid "settings.cime.bitrate"
+msgstr "Apply video bitrate to draft (kbps)"
+
+msgid "settings.cime.common"
+msgstr "High profile · HQ tuning · AQ off"
+
+msgid "settings.cime.ivs"
+msgstr "In OBS, set Stream to Amazon IVS and enable Multitrack Video. Add only your other destinations here."
+
+msgid "settings.cime.maximum"
+msgstr "Maximum"
+
+msgid "settings.cime.p5"
+msgstr "P5 · Stable · single pass · B0 · Look-ahead off"
+
+msgid "settings.cime.p6"
+msgstr "P6 · Other presets · ¼-res two-pass · B2 · Look-ahead on"
+
+msgid "settings.cime.premium_source"
+msgstr "This preset needs an available encoder and OBS output capable of 1080p at 60 or 59.94 fps."
+
+msgid "settings.cime.premium_url"
+msgstr "Use the dedicated Premium server address from CI.ME Studio. Applying a preset keeps your address, key and audio track."
+
+msgid "settings.cime.quality"
+msgstr "Quality"
+
+msgid "settings.cime.sample_warning"
+msgstr "CI.ME recommends 48 kHz. The OBS sample rate stays unchanged."
+
+msgid "settings.cime.stable"
+msgstr "Stable"
+
+msgid "settings.cime.standard"
+msgstr "Standard · OBS main output"
+
+msgid "settings.cime.tight_budget"
+msgstr "Check your upload and video session limits."
+
+msgid "settings.cime.track"
+msgstr "Track 1 advised"
+
+msgid "settings.cime.uhd_source"
+msgstr "Requires 3840 × 2160 output at 60 or 59.94 fps and a compatible NVENC GPU. Select Auto (HW) or NVENC."
+
+msgid "settings.cime.uhd_studio"
+msgstr "Check 4K permission and the dedicated URL in Studio. A symmetric connection of at least {minimum} Mbps is required. 1 Gbps is recommended."
+
+msgid "settings.cime.video"
+msgstr "{width} × {height} · {fps} fps · CBR · {seconds} s keyframes"

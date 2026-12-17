@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.cime.applied"
+msgstr "Updated this draft. Verify the Studio URL before saving. The stream key and OBS output are unchanged."
+
+msgid "settings.connection.name_accessible"
+msgstr "Destination name"
+
+msgid "settings.error.check_platform"
+msgstr "Check the platform and encoder."
+
+msgid "settings.error.connection"
+msgstr "Check the OBS connection."
+
+msgid "settings.error.expired"
+msgstr "Request expired."
+
+msgid "settings.error.no_recommendation"
+msgstr "The source or draft changed. Review the suggestions again."
+
+msgid "settings.error.numeric_undo"
+msgstr "Correct the highlighted numbers or discard changes."
+
+msgid "settings.error.preset_missing"
+msgstr "Preset not found."
+
+msgid "settings.error.random_id"
+msgstr "Unable to generate a new ID."
+
+msgid "settings.error.send"
+msgstr "Failed to send settings"
+
+msgid "settings.event.select_destination"
+msgstr "Select a destination."
+
+msgid "settings.event.select_target"
+msgstr "Select a destination."
+
+msgid "settings.limits.draft"
+msgstr "Save to apply the limits to future starts."
+
+msgid "settings.limits.invalid"
+msgstr "Check the upload and reserved rates and enter 0–32 video sessions."
+
+msgid "settings.notice.pending"
+msgstr "Waiting for OBS."
+
+msgid "settings.notice.profile_applied"
+msgstr "Applied only to this draft. Other destinations and OBS are unchanged."
+
+msgid "settings.notice.single_applied"
+msgstr "Applied to this draft at a frame rate supported by the OBS output."
+
+msgid "settings.recommend.invalid_budget"
+msgstr "Enter both speeds in Mbps with up to three decimal places and 0–32 available sessions, or clear all three fields."
+
+msgid "settings.twitch.applied"
+msgstr "Updated only this draft. The Twitch address, key, GPU and audio track are unchanged."
+
+msgid "settings.twitch.server_applied"
+msgstr "Official RTMPS address added to this draft. Save before registering a key in OBS."

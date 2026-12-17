@@ -1,0 +1,100 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ja\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.action.delete"
+msgstr "削除"
+
+msgid "settings.encoding.audio"
+msgstr "音声"
+
+msgid "settings.encoding.b_frames"
+msgstr "Bフレーム (0〜4)"
+
+msgid "settings.encoding.check_preset"
+msgstr "エンコードプリセットを確認してください。"
+
+msgid "settings.encoding.codec"
+msgstr "映像 · H.264"
+
+msgid "settings.encoding.frame_rate"
+msgstr "フレームレート"
+
+msgid "settings.encoding.half_fps"
+msgstr "半分"
+
+msgid "settings.encoding.heading"
+msgstr "ハードウェアエンコード"
+
+msgid "settings.encoding.height"
+msgstr "高さ (px)"
+
+msgid "settings.encoding.keyframe"
+msgstr "キーフレーム (秒)"
+
+msgid "settings.encoding.main_info"
+msgstr "メイン配信の映像・音声設定をそのまま使用します。互換性は配信開始時に確認されます。"
+
+msgid "settings.encoding.next_start"
+msgstr "保存した変更は次回開始時に適用されます。現在の配信は継続されます。"
+
+msgid "settings.encoding.nvenc_tuning"
+msgstr "NVENCプリセット"
+
+msgid "settings.encoding.original_fps"
+msgstr "OBSと同じ"
+
+msgid "settings.encoding.p5"
+msgstr "P5 · 高品質・シングルパス。先読みと適応量子化はオフです。"
+
+msgid "settings.encoding.p6"
+msgstr "P6 · 高品質・2パス（1/4解像度）。先読みオン、適応量子化オフ。GPU負荷が増えます。"
+
+msgid "settings.encoding.running_profile"
+msgstr "{encoder} · {width}×{height} · {bitrate} kbps · トラック {track}"
+
+msgid "settings.encoding.stop_chzzk"
+msgstr "CHZZKの設定を変更する前に配信を停止し、新しい配信URLを確認してください。"
+
+msgid "settings.encoding.track"
+msgstr "OBSトラック (1〜6)"
+
+msgid "settings.encoding.video_encoder"
+msgstr "映像エンコーダー"
+
+msgid "settings.encoding.video_rate"
+msgstr "映像 (kbps)"
+
+msgid "settings.encoding.width"
+msgstr "幅 (px)"
+
+msgid "settings.preset.attach"
+msgstr "プリセットを適用"
+
+msgid "settings.preset.create"
+msgstr "現在値から作成"
+
+msgid "settings.preset.description"
+msgstr "値を直接変更すると、この配信先だけプリセットから切り離されます。同じ設定のエンコーダーは共有できます。"
+
+msgid "settings.preset.detach"
+msgstr "リンク解除"
+
+msgid "settings.preset.heading"
+msgstr "共通プリセット"
+
+msgid "settings.preset.name"
+msgstr "新規プリセット名"
+
+msgid "settings.preset.update"
+msgstr "現在値で更新"
+
+msgid "settings.preset.usage"
+msgstr "{name} · {count}件"

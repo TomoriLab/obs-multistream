@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.error.changed_state"
+msgstr "송출 상태가 바뀌었습니다. 다시 검사하세요."
+
+msgid "settings.error.field_locked"
+msgstr "편집할 수 없는 필드입니다."
+
+msgid "settings.error.link_required"
+msgstr "기본 방송에 연동한 대상에서만 사용할 수 있습니다."
+
+msgid "settings.error.main_locked"
+msgstr "기본 방송 인코더의 값은 잠겨 있습니다."
+
+msgid "settings.error.main_preset"
+msgstr "기본 방송 인코더는 프리셋으로 저장할 수 없습니다."
+
+msgid "settings.error.no_eligible"
+msgstr "현재 시작할 수 있는 대상이 없습니다."
+
+msgid "settings.error.numeric"
+msgstr "숫자 형식과 범위를 확인하세요."
+
+msgid "settings.error.preset_in_use"
+msgstr "사용 중인 프리셋은 먼저 연결을 해제하세요."
+
+msgid "settings.error.preset_invalid"
+msgstr "프리셋을 확인하세요."
+
+msgid "settings.error.preset_limit"
+msgstr "새 프리셋의 이름과 개수를 확인하세요."
+
+msgid "settings.error.select_destination"
+msgstr "대상을 선택하세요."
+
+msgid "settings.error.stop_first"
+msgstr "송출을 먼저 정지하세요."
+
+msgid "settings.error.target_limit"
+msgstr "송출지를 더 추가할 수 없습니다."
+
+msgid "settings.target.duplicate_numbered"
+msgstr "{name} 사본 {number}"
+
+msgid "settings.target.new"
+msgstr "새 송출지"
+
+msgid "settings.target.new_numbered"
+msgstr "새 송출지 {number}"

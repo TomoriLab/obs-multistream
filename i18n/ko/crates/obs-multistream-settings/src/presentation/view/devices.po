@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.encoding.device"
+msgstr "그래픽 장치"
+
+msgid "settings.gpu.automatic"
+msgstr "자동"
+
+msgid "settings.gpu.changed"
+msgstr "GPU 목록이 바뀌었습니다. 목록을 다시 열어 장치를 선택하세요."
+
+msgid "settings.gpu.checking"
+msgstr "확인 중…"
+
+msgid "settings.gpu.current"
+msgstr "그래픽 장치 · {model}"
+
+msgid "settings.gpu.default"
+msgstr "인코더 기본 장치 사용"
+
+msgid "settings.gpu.managed"
+msgstr "이 인코더의 GPU는 OBS에서 자동으로 선택합니다."
+
+msgid "settings.gpu.managed_legacy"
+msgstr "이 인코더는 OBS에서 GPU를 선택합니다. 이전 장치 지정을 지우려면 자동 HW로 바꾼 뒤 이 인코더를 다시 선택하세요."
+
+msgid "settings.gpu.none"
+msgstr "선택할 수 있는 GPU가 없습니다. 새로 고침으로 다시 확인하세요."
+
+msgid "settings.gpu.refresh"
+msgstr "새로 고침"
+
+msgid "settings.gpu.reselect"
+msgstr "저장한 GPU를 찾을 수 없습니다. 송출 전에 새로 고치거나 다른 장치를 선택하세요."
+
+msgid "settings.gpu.unavailable"
+msgstr "사용할 수 없는 GPU"
+
+msgid "settings.gpu.unnamed"
+msgstr "모델명 미확인"

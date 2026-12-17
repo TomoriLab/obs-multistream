@@ -1,0 +1,61 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.review.description"
+msgstr "왼쪽 목록에서 시작할 송출지를 체크하세요. 저장된 설정과 키 등록 상태를 확인하며 접속이나 인증은 시도하지 않습니다."
+
+msgid "settings.review.drops"
+msgstr "드롭 {count}"
+
+msgid "settings.review.excluded"
+msgstr "{count}곳 제외"
+
+msgid "settings.review.heading"
+msgstr "선택한 송출지"
+
+msgid "settings.review.included"
+msgstr "기존 추가 송출을 포함합니다. 기본 방송 자체, 전송 오버헤드, 드라이버 세션 상한은 별도로 확인하세요."
+
+msgid "settings.review.main"
+msgstr "기본 인코더 사용"
+
+msgid "settings.review.next_start"
+msgstr "다음 시작에 변경 예정"
+
+msgid "settings.review.no_drops"
+msgstr "드롭 측정 불가"
+
+msgid "settings.review.no_rate"
+msgstr "전송률 측정 불가"
+
+msgid "settings.review.profile"
+msgstr "{encoder} · {width}×{height} · {video} + {audio} kbps · 트랙 {track}"
+
+msgid "settings.review.ready"
+msgstr "시작 가능"
+
+msgid "settings.review.start"
+msgstr "가능한 {count}곳 시작…"
+
+msgid "settings.review.status"
+msgstr "OBS 출력 상태"
+
+msgid "settings.review.target"
+msgstr "대상"
+
+msgid "settings.review.total"
+msgstr "HW 영상 {video}개 (+{more_video}) · 음성 {audio}개 (+{more_audio}) · 설정 합계 {rate} Mbps"
+
+msgid "settings.review.unknown"
+msgstr "기본 인코더 재사용 또는 변경 대기 {count}곳은 합계에서 제외됩니다."
+
+msgid "settings.review.verify"
+msgstr "인코더 확인 필요"

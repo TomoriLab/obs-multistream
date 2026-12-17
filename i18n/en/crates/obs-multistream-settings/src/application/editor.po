@@ -1,0 +1,106 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.error.already_running"
+msgstr "Already running or changing state."
+
+msgid "settings.error.audio_track"
+msgstr "Check the audio track."
+
+msgid "settings.error.busy"
+msgstr "An operation is already in progress."
+
+msgid "settings.error.check_status"
+msgstr "Check the OBS output status again."
+
+msgid "settings.error.draft_mismatch"
+msgstr "The draft changed. Check your settings."
+
+msgid "settings.error.encoding_invalid"
+msgstr "Invalid encoding settings."
+
+msgid "settings.error.hardware_missing"
+msgstr "No hardware encoder available."
+
+msgid "settings.error.id_exhausted"
+msgstr "Command limit reached. Reopen settings."
+
+msgid "settings.error.invalid_config"
+msgstr "Invalid settings."
+
+msgid "settings.error.key_required"
+msgstr "Missing stream key or credentials."
+
+msgid "settings.error.live_edit"
+msgstr "Only the name and encoding can change while streaming."
+
+msgid "settings.error.main_delayed"
+msgstr "Stream delay blocks linked destinations."
+
+msgid "settings.error.main_offline"
+msgstr "The main stream is offline."
+
+msgid "settings.error.main_requires_link"
+msgstr "Only linked destinations can reuse the OBS encoder."
+
+msgid "settings.error.previous_request"
+msgstr "Waiting for the previous request."
+
+msgid "settings.error.qsv_rate"
+msgstr "Set Quick Sync to 65,535 kbps or less."
+
+msgid "settings.error.rejected"
+msgstr "Request denied."
+
+msgid "settings.error.remote_change"
+msgstr "Another window changed these settings. Discard this draft to reload."
+
+msgid "settings.error.request_pending"
+msgstr "A request is already in progress."
+
+msgid "settings.error.reserved_command"
+msgstr "Unsupported settings request."
+
+msgid "settings.error.revision_conflict"
+msgstr "Settings changed. Revert and try again."
+
+msgid "settings.error.save_before_key"
+msgstr "Save changes before managing credentials."
+
+msgid "settings.error.save_before_start"
+msgstr "Cannot start with unsaved changes."
+
+msgid "settings.error.saved_target_required"
+msgstr "Save this destination before changing its credentials."
+
+msgid "settings.error.select_start"
+msgstr "Select a destination to start."
+
+msgid "settings.error.stale_selection"
+msgstr "The destination list changed. Check again."
+
+msgid "settings.error.state_missing"
+msgstr "Unable to verify destination status."
+
+msgid "settings.error.stop_before_delete"
+msgstr "Cannot delete a destination while active or busy."
+
+msgid "settings.error.stop_before_key"
+msgstr "Stop this destination before changing its credentials."
+
+msgid "settings.error.stop_chzzk"
+msgstr "Stop CHZZK and verify the new ingest URL first."
+
+msgid "settings.error.target_missing"
+msgstr "Destination not found."
+
+msgid "settings.error.unsaved"
+msgstr "You have unsaved changes."

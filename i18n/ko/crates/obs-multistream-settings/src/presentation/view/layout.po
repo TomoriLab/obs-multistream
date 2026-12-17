@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: obs-multistream 0.1.0\n"
+"PO-Revision-Date: 2026-12-18 03:18+0900\n"
+"Last-Translator: OBS Multistream contributors\n"
+"Language-Team: ko\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "settings.action.cancel"
+msgstr "취소"
+
+msgid "settings.action.close"
+msgstr "저장 없이 닫기"
+
+msgid "settings.action.close_pending"
+msgstr "응답 전에 닫기"
+
+msgid "settings.action.duplicate"
+msgstr "복제"
+
+msgid "settings.action.forget"
+msgstr "키 삭제"
+
+msgid "settings.action.preset_remove"
+msgstr "프리셋 삭제"
+
+msgid "settings.action.preset_update"
+msgstr "프리셋 갱신"
+
+msgid "settings.action.remove_target"
+msgstr "삭제"
+
+msgid "settings.action.revert"
+msgstr "되돌리기"
+
+msgid "settings.action.save"
+msgstr "설정 저장"
+
+msgid "settings.action.start_selected"
+msgstr "선택 시작"
+
+msgid "settings.action.undo"
+msgstr "변경 취소"
+
+msgid "settings.action.use_shared"
+msgstr "초안에 반영"
+
+msgid "settings.confirm.close"
+msgstr "저장하지 않은 변경을 버리고 설정 창을 닫을까요?"
+
+msgid "settings.confirm.close_pending"
+msgstr "OBS 응답을 기다리는 중입니다. 설정 창을 닫을까요?"
+
+msgid "settings.confirm.delete"
+msgstr "송출지와 연결된 키를 삭제합니다. 저장 전에는 되돌릴 수 있습니다."
+
+msgid "settings.confirm.forget"
+msgstr "저장된 인증 정보를 삭제합니다. 다시 시작하려면 키를 등록해야 합니다."
+
+msgid "settings.confirm.preset_remove"
+msgstr "이 프리셋을 삭제할까요?"
+
+msgid "settings.confirm.preset_update"
+msgstr "이 프리셋을 쓰는 {count}곳과 현재 대상에 새 값을 연결합니다. 송출 중이면 다음 시작에 적용합니다."
+
+msgid "settings.confirm.revert"
+msgstr "저장하지 않은 변경을 모두 되돌릴까요?"
+
+msgid "settings.confirm.shared"
+msgstr "YouTube의 권장값과 다른 8 Mbps·1초·B0을 사용합니다. 수신 호환성을 확인하세요."
+
+msgid "settings.confirm.start"
+msgstr "시작 {start}곳 · 제외 {excluded}곳. 독립 송출은 기본 방송 지연을 따르지 않습니다."
+
+msgid "settings.connection.independent"
+msgstr "독립 송출"
+
+msgid "settings.connection.linked"
+msgstr "기본 방송 연동"
+
+msgid "settings.empty.control"
+msgstr "OBS 기본 방송과 독립적으로 송출하거나 시작과 정지를 연동할 수 있습니다."
+
+msgid "settings.empty.heading"
+msgstr "첫 송출지를 추가하세요."
+
+msgid "settings.empty.key"
+msgstr "서버와 인코딩 설정을 저장한 뒤 OBS에서 스트림 키를 등록합니다."
+
+msgid "settings.error.check_endpoint"
+msgstr "공개 서버 주소와 평문 전송 허용 여부를 확인하세요."
+
+msgid "settings.error.check_fields"
+msgstr "이름, 중복 여부와 인코딩 설정의 유효 범위를 확인하세요."
+
+msgid "settings.error.check_input"
+msgstr "입력값을 확인하세요."
+
+msgid "settings.footer.pending"
+msgstr "OBS 응답 대기 중"
+
+msgid "settings.footer.saved"
+msgstr "현재 방송과 녹화는 설정 창을 닫아도 유지됩니다."
+
+msgid "settings.footer.unsaved"
+msgstr "저장하지 않은 변경이 있습니다."
+
+msgid "settings.preflight.heading"
+msgstr "시작 전 검사"
+
+msgid "settings.sidebar.add"
+msgstr "송출지 추가"
+
+msgid "settings.sidebar.delayed"
+msgstr "기본 방송 · 지연 중"
+
+msgid "settings.sidebar.demo"
+msgstr "체험 모드 · 실제 송출 없음"
+
+msgid "settings.sidebar.heading"
+msgstr "송출지"
+
+msgid "settings.sidebar.inspect"
+msgstr "선택 검사  ·  {count}"
+
+msgid "settings.sidebar.live_count"
+msgstr "송출 중 {count}"
+
+msgid "settings.sidebar.new"
+msgstr "새 대상"
+
+msgid "settings.sidebar.offline"
+msgstr "기본 방송 · 꺼짐"
+
+msgid "settings.sidebar.online"
+msgstr "기본 방송 · 송출 중"
+
+msgid "settings.sidebar.select"
+msgstr "{name} 시작 대상 선택"
+
+msgid "settings.tab.connection"
+msgstr "접속"
+
+msgid "settings.tab.encoding"
+msgstr "인코딩"
+
+msgid "settings.tab.recommend"
+msgstr "추천 비교"
+
+msgid "settings.tab.review"
+msgstr "검토"
+
+msgid "settings.theme.dark"
+msgstr "다크 모드"
+
+msgid "settings.theme.label"
+msgstr "화면 모드"
+
+msgid "settings.theme.light"
+msgstr "라이트 모드"
+
+msgid "settings.theme.system"
+msgstr "시스템 설정에 맞춤"
+
+msgid "settings.transfer.approve"
+msgstr "{name} 송출지의 평문 전송에 동의해야 합니다."
+
+msgid "settings.window.accessible"
+msgstr "OBS Multistream 송출 설정"
+
+msgid "settings.window.heading"
+msgstr "송출 설정"
