@@ -1,0 +1,32 @@
+[package]
+name = "obs-multistream-rtmp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[lints]
+workspace = true
+
+[dependencies]
+broadcast-core = { version = "0.1.2", default-features = false }
+mio = { version = "1.2", default-features = false, features = ["net", "os-poll"] }
+rtmp-runtime = { version = "=0.14.1", default-features = false }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12", "prefer-post-quantum"] }
+rustls-native-certs = "0.8.5"
+url = "2.5"
+zeroize = "1"
+
+[[test]]
+name = "rtmp_cancel"
+path = "../../tests/rtmp/cancel.rs"
+
+[[test]]
+name = "rtmp_protocol"
+path = "../../tests/rtmp/protocol.rs"
+
+[[test]]
+name = "rtmp_media"
+path = "../../tests/rtmp/media.rs"

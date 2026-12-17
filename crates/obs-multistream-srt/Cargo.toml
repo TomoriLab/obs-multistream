@@ -1,0 +1,21 @@
+[package]
+name = "obs-multistream-srt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[lints]
+workspace = true
+
+[dependencies]
+broadcast-core = { version = "0.1.2", default-features = false }
+getrandom = "0.4"
+srt-runtime = { version = "=0.14.1", default-features = false, features = ["link", "std"] }
+zeroize = "1"
+
+[[test]]
+name = "caller"
+path = "../../tests/srt/caller.rs"
