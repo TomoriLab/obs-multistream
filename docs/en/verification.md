@@ -1,0 +1,122 @@
+# OBS Multistream 0.1.0 verification report
+
+English · [한국어](../ko/verification.ko.md)
+
+[Build instructions](build.md) · [Reliability criteria](reliability.md) · [Hardware encoding](encoding.md) · [Security review](security.md)
+
+Tests ran on December 18, 2026, Korea Standard Time. Network tests used a private loopback network, temporary OBS profiles, test certificates and synthetic keys. They do not measure platform account approval, viewer playback quality or public network conditions.
+
+## Coverage
+
+| Platform | Verified locally | Still to verify |
+| --- | --- | --- |
+| Linux x86_64 | Release build on Ubuntu 26.04 with the OBS 33.0.3 SDK and Qt 6.10.2. Module loading, reception and decoding on Debian forky/sid with OBS 33.0.3, Qt 6.11.2 and FFmpeg 9.1. | Production accounts, complex game scenes, sustained WAN streaming, multi-GPU setups and physical VAAPI devices |
+| Windows x64 MSVC | Cross-target Clippy on nine Rust crates, including the Windows credential path. Package layout tests. | Native linking, OBS, Credential Manager, NVENC, QSV, AMF and signing on Windows |
+| macOS on Apple Silicon | Cross-target Clippy on nine arm64 Rust crates, including the Keychain path. Bundle and Info.plist tests. | Native linking, OBS, Keychain access, VideoToolbox, signing and notarization on Apple Silicon |
+
+The Linux machine has an Intel Core i9-14900K with 32 logical CPUs and a GeForce RTX 5080 with driver 620.85.02. OBS rendered synthetic scenes with Mesa software rendering on a virtual display and encoded H.264 on the physical NVENC device. CPU usage may differ from a desktop with GPU compositing.
+
+| Linux release artifact under test | SHA-256 |
+| --- | --- |
+| `obs-multistream.so` | `9d705b1d40169edd2694cc79a8d388d864136b5ded176f5b978856cd23b1a04b` |
+| `obs-multistream-settings` | `7234cc77c7120588f6d630f8d0089529ae5e3fffbf81bbe83164b40e3cc7d9f6` |
+
+### GPUI cross-checks
+
+The settings executable and tests passed Rust type checking for `x86_64-pc-windows-msvc` and `aarch64-apple-darwin` on Linux. For Windows, GPUI 0.3.0 supplies empty shader objects for non-Windows debug checks. A Windows SDK build is still required for D3D11. For Apple Silicon, the default build stopped at the missing `shaders.metallib`. A separate check used GPUI's `runtime_shaders` feature. A temporary host copy of the GPUI build helper generated the scene header and Metal source on Linux. The project manifest, lockfile and registry sources were unchanged. Xcode must still compile and validate Metal on the target.
+
+## Automated tests
+
+- Rust 1.100.1 passed `cargo fmt-check`, `cargo lint` and Clippy across all native targets. The default debug and release runs passed 270 tests each. Native debug and release runs passed 306 each. The same cases run in multiple configurations.
+- Three tests require an external test environment, with two more when building native features. Separate runs covered [RTMP and TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), the [settings window and parent process](../../tests/settings/launch.rs) and [GPUI input and saves](../../tests/settings/native_ipc.rs).
+- Native tests exercised the Qt dock, name resolution, CUDA and VAAPI device enumeration and [encoder callback lifetime](../../tests/obs/test-capture.sh). Callback tests ran under AddressSanitizer and UndefinedBehaviorSanitizer. Linux credential tests used a private D-Bus session and GNOME Keyring.
+- Python discovery covered 19 packaging, SDK, repository policy and documentation tests, plus 87 tests for the OBS harness. [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
+- Catalog checks covered 478 messages per language across 72 PO files. In English, Korean and Japanese, the settings window retained the selected GPU after save, forced termination, restart and a clean exit from OBS.
+- `actionlint` checked the [domain](../../.github/workflows/tests.yml) and [native](../../.github/workflows/native.yml) workflows. No GitHub-hosted run has been performed. Hardware tests require a separate Linux host with a physical GPU.
+
+The [FLV clock test](../../tests/encoding/flv.rs) and [RTMP peer test](../../tests/rtmp/protocol.rs) inject timestamps at the extended 24-bit field threshold, at eight hours and across the 32-bit wrap. The peer reassembles multi-chunk video and checks the timestamps in the resulting FLV tags. The endurance test below measures actual elapsed time separately.
+
+## Platform profiles
+
+The [platform fixtures](../../tests/obs/platform_media.py) configure OBS and send H.264 High and AAC-LC to local RTMPS receivers. FFmpeg decoded each stream. The table lists target video rates and audio rates measured from the received packets. Each run covered at least six seconds. The test checked CBR, preset, B-frames and Look-ahead in the NVENC log and keyframe times in the recording. The 4K cases test a 4K output with a synthetic source.
+
+| Profile | Received video | Video kbps | AAC kbps | Keyframes | NVENC |
+| --- | --- | ---: | ---: | --- | --- |
+| CHZZK | 1080p60 | 8,000 | 192 | 1 s | P4, ultra-low latency, B0 |
+| YouTube | 1080p60 | 17,000 | 128 | 2 s | P4, B2 |
+| CI.ME Premium | 1080p60 | 8,500 | 320 | 1 s | P4, B2 |
+| CI.ME 4K Stable | 2160p60 | 25,000 | 320 | 1 s | P5, single pass, B0 |
+| CI.ME 4K Balanced, Quality and Maximum | 2160p60 | 28,000 · 32,000 · 35,000 | 320 | 1 s | P6, quarter-resolution two-pass, B2 |
+| Twitch | 1080p60 · 720p50 · 720p25 | 6,000 · 4,500 · 3,000 | 96 | 2 s | P5, B2 |
+
+All tests kept the OBS audio format at 48 kHz stereo. YouTube recommends 44.1 kHz. Configure CI.ME Standard with Amazon IVS Multitrack Video or Twitch Enhanced Broadcasting on the OBS main stream. See [platform requirements](platforms.md).
+
+Starting Twitch and then YouTube at 1080p60 kept separate video and audio settings at both RTMPS receivers. The first receiver observed only one publication across the second destination's startup.
+
+The `platforms` scenario ran all four 1080p60 profiles at once. It started CHZZK first and then added YouTube, Twitch and CI.ME Premium. Each local TLS receiver accepted one publication and decoded its own stream. Their target video and audio rates totaled 40,236 kbps before transport overhead. Distinct encoding settings required four NVENC sessions and four AAC encoders. This test does not establish account eligibility for simulcasting.
+
+One CI.ME 4K Balanced trial ended with a broken pipe on the TLS test relay after Stop All. The [relay](../../tests/obs/rtmps.py) now distinguishes a publisher socket closed by an explicit stop after publication from a failure during the broadcast. Receiver failure, failure before stop and undecodable media still fail the test. The 28,000 kbps case passed three repeats with the same module.
+
+## Encoder sharing and fault isolation
+
+- At the configured maximum of 32 RTMPS destinations with identical 720p30 settings, all 32 receivers published once and decoded H.264 and AAC. The plugin used one NVENC session and one AAC encoder. All rows reported zero drops. OBS RSS at the sample was 763,768 KiB, including the host. This was a short capacity check on loopback.
+- Three destinations using RTMP, RTMPS and SRT with matching settings shared a single additional video encoder and one AAC encoder. Selecting a different mixer track added only a second AAC encoder. The receivers identified the expected 440 Hz and 880 Hz tones.
+- With one video session and a 9,384 kbps budget, the third stream was held when its video settings differed. Matching settings still exceeded a 9,383 kbps budget. The same stream started at exactly 9,384 kbps. Main and plugin encoders are accounted for separately.
+- The [three-receiver test](../../tests/obs/pressure.py) reset one connection and stopped reading from another. The healthy receiver connected once and recorded 632 video packets with a maximum DTS gap of 34 ms. The disconnected destination published again after 2.10 seconds. Only the slow destination stopped due to congestion.
+- Releasing a delayed TLS handshake after Stop All produced no publication or media. A hostname mismatch caused no plaintext fallback. When a shared encoder's first consumer stopped before the second TLS handshake completed, the second destination still received decodable audio and video.
+- Two linked destinations reused the main H.264 and AAC encoders and opened one additional video encoder for independent SRT. Stopping the main stream stopped both linked outputs and kept SRT running. Enabling OBS stream delay blocked linked connection attempts.
+- [SRT shutdown](../../tests/obs/srt-stop.py) passed nine cases covering normal and encrypted sessions, loss, incorrect secrets, silence, exit, cancellation and late responses. [Repeated RTMPS and SRT cancellation](../../tests/obs/cancel-cycles.py) produced zero late publications in 100 cycles and 200 canceled connections. After invoking Stop All from the OBS Tools menu, p95 acknowledgment was 15.3 ms and p95 time to idle was 164.1 ms. The longest drain was 175.3 ms. File descriptor count stayed level relative to cycle four.
+- The [start/stop test](../../tests/obs/cycles.py) completed 100 RTMP and SRT cycles. The longest drain was 0.417 s. The test confirmed that the default Cancel button retained the synthetic credential and explicit removal cleared it. All output and encoder creation counts matched their destruction counts. Open file descriptors remained at 63. OBS RSS increased by 13.1 MiB between cycles 10 and 100. RSS includes the host, drivers and allocators, so matched handle counts alone cannot rule out memory growth.
+- A [late-join probe](../../tests/obs/joins.py) joined an existing RTMP stream, forced a connection reset, waited for a new publication and used the individual Stop button in the OBS dock. A 205-second trial with main encoder reuse, encrypted SRT and recording completed four cycles and eight publications. The longest time from clicking Stop in the dock to idle was 0.391 s. The three protected destinations stayed live. The single additional video encoder was released at shutdown.
+
+### Audio and video synchronization
+
+The [synchronization fixture](../../tests/obs/markers.py) embeds frame numbers and timed flashes with a matching audio pulse. All four receivers delivered the same 1,024 frames in the overlapping interval, without added losses or duplicates relative to the main stream. The p95 absolute A/V offset was 4 ms for the main stream, 9 ms for RTMP, 9 ms for RTMPS and 4 ms for encrypted SRT. These values measure synchronization within the received media. End-to-end viewer latency requires a separate measurement.
+
+An earlier build rounded the FLV composition offset and the decode timestamp against different origins. In a 30 fps clip, each RTMP receiver saw 341 intervals of 32 ms and 341 of 35 ms. The maximum full-clip interval in a separate run was 101 ms. The [corrected clock](../../crates/obs-multistream-encoding/src/domain/flv.rs) now quantizes both timestamps relative to the first packet, then computes their difference before wrapping the wire timestamp. In the repeat test, each RTMP stream had 721 intervals of 33 ms, 360 of 34 ms and a single 67 ms gap at shutdown. The maximum interval inside the common comparison window was 34 ms on all four outputs. The original 100 ms full-clip limit still applies.
+
+Two runs before the clock fix also exceeded the 50 ms A/V target. Both the main OBS stream and SRT measured p95 offsets of 54 ms in one run and 56 ms in the other. The FLV change affects only RTMP and RTMPS, so it does not explain those offsets. During the next three trials, a second OBS instance repeatedly started and stopped streams. Each comparison covered 1,024 frames without extra losses or duplicates. The table gives the p95 absolute A/V offset in milliseconds.
+
+| Repeat | OBS main | RTMP | RTMPS | Encrypted SRT |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 8 | 13 | 13 | 7 |
+| 2 | 9 | 4 | 4 | 9 |
+| 3 | 13 | 18 | 18 | 13 |
+
+## Reproduction
+
+Follow the [build instructions](build.md) to stage a release. Linux integration tests need OBS, the NVIDIA driver, FFmpeg, OpenSSL, Bubblewrap, Xvfb, xauth, xdotool, D-Bus, Python and unprivileged user namespaces. Use the isolated launcher with synthetic profiles.
+
+```sh
+cargo fmt-check
+cargo lint
+cargo test-all
+cargo test-release
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --locked --features native --no-deps
+cargo clippy --workspace --all-targets --locked --features native -- -D warnings
+cargo test --workspace --locked --features native
+cargo test --workspace --locked --release --features native
+python3 tests/policy/workspace.py
+python3 scripts/sync_i18n.py --check
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+python3 -B -m unittest discover -s tests/obs -p 'test_*.py'
+```
+
+```sh
+plugin=target/staged/obs-multistream/obs-multistream.so
+settings=target/staged/obs-multistream/obs-multistream-settings
+python3 tests/obs/load.py --check-abi "$plugin"
+tests/obs/run.sh load "$plugin"
+tests/obs/run.sh native-settings "$plugin" "$settings" --check-gpu --locale ko-KR en-US ja-JP
+for scenario in gpu limits audio encrypted cancel bad-cert handoff shared-all shared-main delay markers twitch-youtube platforms fanout \
+    twitch twitch-50 twitch-25 chzzk youtube cime-premium cime-uhd-stable \
+    cime-uhd-balanced cime-uhd cime-uhd-max; do
+    tests/obs/run.sh loopback "$plugin" --scenario "$scenario" || exit 1
+done
+tests/obs/run.sh pressure "$plugin"
+tests/obs/run.sh srt-stop "$plugin"
+tests/obs/run.sh cancel-cycles "$plugin" --count 100
+tests/obs/run.sh cycles "$plugin" --count 100
+tests/obs/run.sh isolation "$plugin" --seconds 300 --blackout 60 --markers
+tests/obs/run.sh endurance "$plugin" --seconds 205 --report-every 15 --record --srt-encrypted --reuse-main --join-interval 45
+```
