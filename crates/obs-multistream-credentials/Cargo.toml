@@ -1,0 +1,30 @@
+[package]
+name = "obs-multistream-credentials"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sha2 = "0.11"
+zeroize = "1.8"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service = { version = "6.0", default-features = false, features = ["crypto-rust", "rt-tokio"] }
+tokio = { version = "1", default-features = false, features = ["rt", "net", "time"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+security-framework = { version = "3.7", default-features = false }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring-core = "1.1"
+windows-native-keyring-store = { version = "1.1", default-features = false }
+
+[[test]]
+name = "linux_store"
+path = "../../tests/credentials/linux_store.rs"
