@@ -30,7 +30,7 @@ Linux에서 설정 실행 파일과 테스트를 `x86_64-pc-windows-msvc`와 `aa
 - Rust 1.100.1에서 `cargo fmt-check`, `cargo lint`와 네이티브 전체 대상 Clippy가 통과했다. `cargo test-all`과 `cargo test-release`는 각각 270개, 네이티브 디버그와 릴리스는 각각 306개를 통과했다. 같은 시험을 빌드별로 반복한 수치다.
 - 환경 의존 시험은 기본 3개와 네이티브 추가 2개로 나눴다. [RTMP·TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), [설정 창과 부모 프로세스](../../tests/settings/launch.rs), [GPUI 입력과 저장](../../tests/settings/native_ipc.rs)을 각각 격리해서 실행했다.
 - Qt 도크, 이름 조회, CUDA와 VAAPI 장치 열거, [인코딩 콜백 수명](../../tests/obs/test-capture.sh)을 확인했다. 콜백은 AddressSanitizer와 UndefinedBehaviorSanitizer를 켜고 실행했다. Linux 자격 증명 시험은 임시 D-Bus와 GNOME Keyring을 사용한다.
-- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 23개와 OBS 측정 도구 87개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
+- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 23개와 OBS 측정 도구 89개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
 - 번역은 언어당 478개 문구와 총 72개 PO 파일을 확인했다. 실제 OBS에서 한국어·영어·일본어로 GPU 선택과 저장, 설정 창 강제 종료와 재실행, 선택 복원과 정상 종료를 확인했다.
 - [도메인](../../.github/workflows/tests.yml), [네이티브](../../.github/workflows/native.yml), [CodeQL](../../.github/workflows/codeql.yml), [Dependency Review](../../.github/workflows/dependency-review.yml) 워크플로를 `actionlint`로 검사했다. 두 보안 액션의 입력을 고정한 버전의 정의와 대조했다. CodeQL의 CMake 명령으로 Ubuntu 26.04에서 실제 Qt·OBS 브리지를 빌드했다. 여기까지는 설정과 빌드 검증이다. [GitHub 보안 기능의 실행 조건](security.ko.md#github-보안-검사)을 참고한다. GitHub 호스팅 러너에서 실행한 결과는 없다. 물리 GPU가 필요한 시험은 GPU가 있는 Linux 호스트에서 별도로 실행한다.
 

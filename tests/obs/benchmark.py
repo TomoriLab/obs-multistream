@@ -6,6 +6,7 @@ attributed to OBS; resource readings always refer to its PID.
 
 import argparse
 from contextlib import ExitStack
+from itertools import pairwise
 import json
 import os
 from pathlib import Path
@@ -18,11 +19,38 @@ import time
 
 from cycles import finish_process
 from endurance import Receiver, emit, sealed_segment, verify_clip
-from endurance_metrics import cpu_percent, sample_process
+from endurance_metrics import ProcessSample, cpu_percent, sample_process
 from load import environment, stage
 from loopback import Session, fixture, targets, wait_for, xdo
 
 CASES = {"base": 0, "idle": 0, "single": 1, "shared": 2, "split": 2}
+
+
+def measurement_summary(readings: list[tuple[float, ProcessSample]], clock_ticks: int):
+    """Report the original per-interval statistics and a duration-weighted whole-run mean."""
+    if len(readings) < 3:
+        raise ValueError("Two complete measurement intervals are required")
+    samples = []
+    rss = []
+    for (before, previous), (now, current) in pairwise(readings):
+        if now <= before or current.ticks < previous.ticks:
+            raise ValueError("Measurement clock or process CPU counter moved backwards")
+        samples.append(cpu_percent(previous, current, now - before, clock_ticks))
+        rss.append(current.rss_kib)
+    # The endpoints avoid the one-tick quantization of each one-second CPU sample.
+    started, first = readings[0]
+    stopped, last = readings[-1]
+    return dict(
+        samples=len(samples),
+        sample_seconds=round(stopped - started, 3),
+        cpu=round(median(samples), 3),
+        mean_cpu=round(cpu_percent(first, last, stopped - started, clock_ticks), 3),
+        p95=round(quantiles(samples, n=100, method="inclusive")[94], 3),
+        rss_kib=median(rss),
+        peak_rss_kib=max(sample.rss_kib for _, sample in readings),
+        peak_handles=max(sample.handles for _, sample in readings),
+        peak_threads=max(sample.threads for _, sample in readings),
+    )
 
 
 def compare(runs):
@@ -138,9 +166,7 @@ def measure(plugin, case, warmup, seconds):
         if sessions != expected:
             raise RuntimeError(f"expected {expected} NVENC sessions but saw {sessions}")
         start = time.monotonic()
-        samples = []
-        rss = []
-        previous = None
+        readings = []
         last = start
         while True:
             now = time.monotonic()
@@ -148,17 +174,12 @@ def measure(plugin, case, warmup, seconds):
             for receiver in receivers:
                 receiver.poll(now)
             if elapsed >= warmup and now - last >= 1:
-                sample = sample_process(process.pid)
-                if previous:
-                    samples.append(cpu_percent(previous, sample, now - last, os.sysconf("SC_CLK_TCK")))
-                    rss.append(sample.rss_kib)
-                previous = sample
+                readings.append((now, sample_process(process.pid)))
                 last = now
             if elapsed >= warmup + seconds:
                 break
             time.sleep(0.25)
-        if len(samples) < 2:
-            raise RuntimeError("not enough samples")
+        measurements = measurement_summary(readings, os.sysconf("SC_CLK_TCK"))
         clips = []
         for i, receiver in enumerate(receivers):
             clip = sealed_segment(receiver.folder, receiver.process.pid)
@@ -178,10 +199,7 @@ def measure(plugin, case, warmup, seconds):
             verify_clip(path, 1280, 1)
         return dict(
             case=case,
-            samples=len(samples),
-            cpu=round(median(samples), 3),
-            p95=round(quantiles(samples, n=100, method="inclusive")[94], 3),
-            rss_kib=median(rss),
+            **measurements,
             nvenc=sessions,
             receivers=[r.report() for r in receivers],
         )

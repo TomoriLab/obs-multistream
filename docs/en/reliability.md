@@ -51,6 +51,8 @@ Embed an 11-bit frame number, a visual marker lit for 3 frames every second, and
 
 Calculate CPU usage by dividing the process CPU time delta by elapsed wall time, with one logical core equal to 100%. Record memory as process RSS, and record GPU encode, render, and copy engines separately from dedicated memory. On Apple Silicon, measure unified memory and memory pressure and do not double-count them as VRAM.
 
+The [benchmark](../../tests/obs/benchmark.py) reports the median and p95 of per-interval CPU usage. The supplementary mean divides the total CPU time between the first and last measured samples by the actual elapsed time. It is less sensitive to tick quantization and uneven sampling. Peak RSS, file descriptor and thread counts refer to the OBS process at the sampled times. The acceptance criteria still use the median.
+
 | Comparison | Initial Target |
 | --- | --- |
 | OBS main stream alone to plugin idle | Zero additional HW sessions and median CPU increase at or below 1 percentage point |
