@@ -57,3 +57,9 @@ RustSec 데이터베이스 [79da0be](https://github.com/RustSec/advisory-db/comm
 [CodeQL 빌드 방식](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages)은 언어별로 다르다. Rust는 1.100.1에서 `none`을 사용하며 분석기가 빌드 스크립트와 절차적 매크로를 실행할 수 있다. C/C++은 고정한 OBS SDK와 Qt를 사용해 Linux의 `oms_bridge` 대상을 CMake로 직접 빌드한다. 조건부 컴파일로 제외된 Windows·macOS 코드는 해당 운영체제에서 추가 검토한다. Python과 워크플로는 빌드 없이 검사한다.
 
 비공개 조직 저장소는 GitHub Code Security 또는 이에 해당하는 Advanced Security 지원이 필요하다. 워크플로 기반 고급 설정을 사용한다. [기본 설정은 별도 워크플로를 중지하고 결과 업로드를 막을 수 있다](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/results-different-than-expected). 이 워크플로는 저장소의 이용 권한이나 보안 설정을 변경하지 않는다.
+
+### Dependency Review
+
+[Dependency Review](../../.github/workflows/dependency-review.yml)는 읽기 권한으로 풀 리퀘스트의 기준 커밋과 제안 커밋을 비교한다. 의존성 그래프 API를 직접 사용한다. 제안 코드를 체크아웃하거나 댓글을 게시하지 않으며 OpenSSF Scorecard 조회도 끈다. 런타임·개발·분류 미상 의존성에서 심각도 낮음 이상의 알려진 취약점이 새로 들어오면 검사를 실패로 처리한다. 수정 버전이 알려져 있으면 요약에 표시한다.
+
+비공개 조직 저장소의 [GitHub 의존성 검토](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review)에는 의존성 그래프와 Code Security 지원이 필요하다. 라이선스 검사 기능은 켜되 프로젝트별 허용 목록은 따로 지정하지 않았다. 호환성은 [배포 고지](THIRD_PARTY.ko.md)를 기준으로 검토한다. 기존 의존성을 포함한 전체 잠금 파일은 별도의 [RustSec 검사](../../.github/workflows/tests.yml)에서 계속 확인한다.

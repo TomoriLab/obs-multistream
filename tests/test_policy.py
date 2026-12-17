@@ -109,6 +109,28 @@ class ContinuousIntegration(unittest.TestCase):
         self.assertEqual(len(pins), 2)
         self.assertEqual(len(set(pins)), 1)
 
+    def test_dependency_review_checks_new_packages_with_read_only_permissions(self):
+        content = self.security_workflow("dependency-review")
+        self.assertEqual(re.findall(r"([\w-]+): write\b", content), [])
+        self.assertNotIn("push:", content)
+        self.assertNotIn("actions/checkout@", content)
+        self.assertRegex(content, r"actions/dependency-review-action@[a-f0-9]{40}\b")
+        for setting in (
+            "fail-on-severity: low",
+            "vulnerability-check: true",
+            "license-check: true",
+            "warn-only: false",
+            "comment-summary-in-pr: never",
+            "show-openssf-scorecard: false",
+            "show-patched-versions: true",
+        ):
+            with self.subTest(setting=setting):
+                self.assertIn(setting, content)
+        self.assertRegex(
+            content,
+            r"fail-on-scopes:\s*runtime,\s*development,\s*unknown\b",
+        )
+
     def test_dependency_scan_is_automated(self):
         content = (ROOT / ".github/workflows/tests.yml").read_text("utf-8")
         self.assertRegex(content, r"cargo install cargo-audit --version [0-9.]+ --locked")

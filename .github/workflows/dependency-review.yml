@@ -1,0 +1,30 @@
+name: Dependency Review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review dependency changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Compare the event's base and head via GitHub's API without executing pull request code.
+      - name: Check new dependencies for known vulnerabilities
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          vulnerability-check: true
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          warn-only: false
+          show-patched-versions: true
+          license-check: true
+          comment-summary-in-pr: never
+          show-openssf-scorecard: false

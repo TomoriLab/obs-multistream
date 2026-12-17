@@ -57,3 +57,9 @@ The audit checks against published Rust advisories. C++ libraries, OBS, drivers,
 The [CodeQL build modes](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages) differ by language. Rust uses `none` with Rust 1.100.1. The analyzer may execute build scripts and procedural macros. C/C++ uses a manual CMake build of the Linux `oms_bridge` target with Qt and the pinned OBS SDK. Code excluded by platform conditionals needs additional review on Windows and macOS. Python and workflow analysis require no build.
 
 Private organization repositories need GitHub Code Security or equivalent Advanced Security coverage. Use the workflow-based setup. [Default setup can disable custom analysis and block uploads](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/results-different-than-expected). The workflow does not change repository entitlements or security settings.
+
+### Dependency Review
+
+[Dependency Review](../../.github/workflows/dependency-review.yml) compares the base and head of each pull request with read-only repository access. It uses the dependency graph API directly, without checking out the proposed code, posting comments or requesting OpenSSF Scorecard results. New vulnerabilities at low severity or higher fail the check for runtime, development and unknown scopes. The summary includes patched versions when available.
+
+[GitHub dependency review](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review) requires the dependency graph and Code Security coverage for a private organization repository. The workflow enables license checks without defining a project-specific allowlist. Review license compatibility using the [distribution notices](../../THIRD_PARTY.md). The separate [RustSec audit](../../.github/workflows/tests.yml) continues to check the full lockfile, including existing dependencies.
