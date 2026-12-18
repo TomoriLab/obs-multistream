@@ -5,6 +5,7 @@ attributed to OBS; resource readings always refer to its PID.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from itertools import pairwise
 import json
@@ -18,12 +19,13 @@ import tempfile
 import time
 
 from cycles import finish_process
-from endurance import Receiver, emit, sealed_segment, verify_clip
+from endurance import Receiver, emit, nvenc_sessions, sealed_segment, verify_clip
 from endurance_metrics import ProcessSample, cpu_percent, sample_process
 from load import environment, stage
 from loopback import Session, fixture, targets, wait_for, xdo
 
 CASES = {"base": 0, "idle": 0, "single": 1, "shared": 2, "split": 2}
+EXPECTED_NVENC = {"base": 1, "idle": 1, "single": 2, "shared": 2, "split": 3}
 
 
 def measurement_summary(readings: list[tuple[float, ProcessSample]], clock_ticks: int):
@@ -54,6 +56,10 @@ def measurement_summary(readings: list[tuple[float, ProcessSample]], clock_ticks
 
 
 def compare(runs):
+    for row in runs:
+        if row["nvenc"] != EXPECTED_NVENC[row["case"]]:
+            raise ValueError("Unexpected NVENC session count in benchmark data")
+
     def delta(current, base):
         def diff(key):
             right = [r[key] for r in runs if r["case"] == current]
@@ -71,22 +77,53 @@ def compare(runs):
     )
 
 
-def nvenc(pid):
-    with subprocess.Popen(
-        ["stdbuf", "-oL", "nvidia-smi", "encodersessions"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        stdin=subprocess.DEVNULL,
-    ) as process:
-        try:
-            output, _ = process.communicate(timeout=0.75)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            output, _ = process.communicate(timeout=5)
-    return sum(
-        1
-        for row in (line.split() for line in output.decode().splitlines())
-        if len(row) == 8 and row[2] == str(pid) and row[3] == "H.264"
+def parse_pmon(text, pid, gpu):
+    """Read NVIDIA per-process frame buffer and encoder statistics when reported."""
+    columns = []
+    values = {"fb": set(), "enc": set()}
+    for line in text.splitlines():
+        fields = line.split()
+        if fields[:3] == ["#", "gpu", "pid"]:
+            columns = fields[1:]
+        if not columns or len(fields) < 2 or fields[:2] != [gpu, str(pid)]:
+            continue
+        for name, field in zip(columns, fields, strict=False):
+            if name in values and field.isdecimal():
+                values[name].add(int(field))
+    # Multiple driver contexts can report overlapping memory. Treat conflicting values as unknown.
+    return tuple(next(iter(items)) if len(items) == 1 else None for items in values.values())
+
+
+def gpu_sample(pid, initial):
+    if nvenc_sessions(pid, len(initial)) != initial:
+        raise RuntimeError("NVENC sessions changed during the benchmark")
+    devices = {gpu for gpu, _ in initial}
+    if len(devices) != 1:
+        return None, None
+    # A driver can expose session IDs without supporting per-process engine statistics.
+    try:
+        result = subprocess.run(
+            ["nvidia-smi", "pmon", "-s", "um", "-c", "1"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=4,
+            check=True,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return None, None
+    return parse_pmon(result.stdout, pid, devices.pop())
+
+
+def gpu_summary(samples):
+    memory = [fb for fb, _ in samples if fb is not None]
+    usage = [enc for _, enc in samples if enc is not None]
+    return dict(
+        samples=len(samples),
+        fb_samples=len(memory),
+        fb_mb=median(memory) if memory else None,
+        enc_samples=len(usage),
+        enc_percent=median(usage) if usage else None,
     )
 
 
@@ -161,10 +198,12 @@ def measure(plugin, case, warmup, seconds):
         wait_for(lambda: "==== Streaming Start" in log.read_text(errors="replace"), "primary not live")
         if ("[obs-multistream] ready" in log.read_text(errors="replace")) != (case != "base"):
             raise RuntimeError("unexpected module activation")
-        sessions = nvenc(process.pid)
-        expected = {"base": 1, "idle": 1, "single": 2, "shared": 2, "split": 3}[case]
-        if sessions != expected:
-            raise RuntimeError(f"expected {expected} NVENC sessions but saw {sessions}")
+        initial = nvenc_sessions(process.pid, EXPECTED_NVENC[case])
+        # Query the driver separately so a slow utility does not stretch the CPU intervals.
+        worker = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+        gpu_readings = []
+        pending = None
+        next_gpu = warmup
         start = time.monotonic()
         readings = []
         last = start
@@ -173,12 +212,20 @@ def measure(plugin, case, warmup, seconds):
             elapsed = now - start
             for receiver in receivers:
                 receiver.poll(now)
+            if pending and pending.done():
+                gpu_readings.append(pending.result())
+                pending = None
+            if elapsed >= next_gpu and pending is None:
+                pending = worker.submit(gpu_sample, process.pid, initial)
+                next_gpu += 30
             if elapsed >= warmup and now - last >= 1:
                 readings.append((now, sample_process(process.pid)))
                 last = now
             if elapsed >= warmup + seconds:
                 break
             time.sleep(0.25)
+        if pending:
+            gpu_readings.append(pending.result())
         measurements = measurement_summary(readings, os.sysconf("SC_CLK_TCK"))
         clips = []
         for i, receiver in enumerate(receivers):
@@ -195,12 +242,16 @@ def measure(plugin, case, warmup, seconds):
         xdo("windowfocus", win, "key", "ctrl+q")
         if process.wait(timeout=15) != 0:
             raise RuntimeError("OBS exited abnormally")
+        for receiver in receivers:
+            if receiver.process.wait(timeout=8) != 0:
+                raise RuntimeError(f"{receiver.name} closed abnormally after OBS shutdown")
         for path in clips:
             verify_clip(path, 1280, 1)
         return dict(
             case=case,
             **measurements,
-            nvenc=sessions,
+            nvenc=len(initial),
+            gpu=gpu_summary(gpu_readings),
             receivers=[r.report() for r in receivers],
         )
 
