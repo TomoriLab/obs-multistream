@@ -17,6 +17,22 @@ def _sessions(*session_ids):
 
 
 class HardwareIsolationTest(unittest.TestCase):
+    def test_saving_the_correction_must_not_queue_a_connection(self):
+        sessions = _sessions(101, 102)
+        held = [_snapshot("failed"), _snapshot("idle")]
+        verify_isolation(held, sessions, sessions, (1, 1, 0), corrected=True)
+        for transient in ("starting", "live", "retry", "stopping"):
+            with self.subTest(transient=transient), self.assertRaises(RuntimeError):
+                verify_isolation(
+                    [*held, _snapshot(transient), _snapshot("idle")],
+                    sessions,
+                    sessions,
+                    (1, 1, 0),
+                    corrected=True,
+                )
+        with self.assertRaises(RuntimeError):
+            verify_isolation(held, sessions, sessions, (1, 1, 1), corrected=True)
+
     def test_budget_error_or_software_fallback_cannot_count_as_nvenc_rejection(self):
         attempt = "debug: encoder 'oms-v-1-2' (obs_nvenc_h264_tex) created"
         refusal = "[obs-nvenc] nvEncInitializeEncoder failed: 8 (NV_ENC_ERR_INVALID_PARAM)"

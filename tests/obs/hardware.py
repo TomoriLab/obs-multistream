@@ -19,7 +19,7 @@ from loopback import Session, fixture, targets, wait_for, xdo
 from pressure import Peer, inspect_capture
 
 
-def verify_isolation(snapshots, sessions_before, sessions_after, attempts):
+def verify_isolation(snapshots, sessions_before, sessions_after, attempts, *, corrected=False):
     if not snapshots or attempts != (1, 1, 0):
         raise RuntimeError("Missing status or unexpected RTMP connection")
     if (
@@ -36,11 +36,14 @@ def verify_isolation(snapshots, sessions_before, sessions_after, attempts):
         healthy, rejected = rows
         if healthy["state"] != "live" or healthy["drops"] != 0:
             raise RuntimeError("Healthy output was interrupted or dropped frames")
-        if rejected["state"] == "failed":
+        if corrected:
+            if rejected["state"] not in ("failed", "idle"):
+                raise RuntimeError("Saving a correction caused an unrequested start")
+        elif rejected["state"] == "failed":
             failed = True
         elif failed or rejected["state"] not in ("idle", "starting", "stopping"):
             raise RuntimeError("Rejected output started or attempted a retry")
-    if not failed:
+    if not corrected and not failed:
         raise RuntimeError("New destination did not reach a terminal failure")
 
 
@@ -107,11 +110,20 @@ def exercise(client, items, peers, log):
 
     # Only a new user request may start the corrected destination.
     items[1]["encoding"] = items[0]["encoding"].copy()
+    first = len(client.events)
     client.save(items)
     if not client.last["rows"][1]["has_key"]:
         client.enter_key(items[1])
-    if candidate.attempts:
-        raise RuntimeError("Changing the destination caused an unrequested start")
+    # An immediate check can miss work still queued behind the settings reply.
+    time.sleep(2.5)
+    client.poll()
+    verify_isolation(
+        [event["status"] for event in client.events[first:] if "status" in event],
+        sessions,
+        nvenc_sessions(client.process.pid, 2),
+        tuple(peer.attempts for peer in peers),
+        corrected=True,
+    )
     client.command({"start": [items[1]["id"]]})
     client.wait_live(2)
     wait_for(

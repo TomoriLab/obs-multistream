@@ -401,20 +401,64 @@ class RecordingAudit:
 
 
 def nvenc_sessions(pid, expected):
-    # The utility reports all sessions periodically. Retain only this generated OBS instance.
+    # Stop before the next report. Repeated rows would combine sessions from different times.
     with subprocess.Popen(
-        ["stdbuf", "-oL", "nvidia-smi", "encodersessions"],
+        ["stdbuf", "-oL", "nvidia-smi", "encodersessions", "-l", "5"],
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         stdin=subprocess.DEVNULL,
     ) as status:
         try:
-            stdout, _ = status.communicate(timeout=0.6)
+            stdout, _ = status.communicate(timeout=1.5)
+            if status.returncode != 0:
+                raise RuntimeError("The NVENC session query failed")
         except subprocess.TimeoutExpired:
             status.kill()
             stdout, _ = status.communicate(timeout=3)
-    rows = [line.split() for line in stdout.decode("ascii", "replace").splitlines()]
-    sessions = {(row[0], row[1]): row[3:6] for row in rows if len(row) == 8 and row[2] == str(pid)}
+
+    if not stdout.isascii() or not stdout.endswith(b"\n"):
+        raise RuntimeError("Empty or incomplete NVENC session query")
+    rows = [line.split() for line in stdout.decode("ascii").splitlines() if line.strip()]
+    if rows[:2] != [
+        "# GPU Session Process Codec H V Average Average".split(),
+        "# Idx Id Id Type Res Res FPS Latency(us)".split(),
+    ]:
+        raise RuntimeError("Missing or unsupported NVENC session header")
+
+    # Cross-check every GPU so cutting the stream exactly at a line boundary cannot hide a row.
+    counts = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=index,encoder.stats.sessionCount", "--format=csv,noheader,nounits"],
+        timeout=4,
+    )
+    totals = {}
+    for line in counts.splitlines():
+        index, _, count = (value.strip() for value in line.partition(b","))
+        if not index.isdigit() or not count.isdigit() or index.decode() in totals:
+            raise RuntimeError("Invalid NVENC session count")
+        totals[index.decode()] = int(count)
+
+    devices = {}
+    sessions = {}
+    for row in rows[2:]:
+        if len(row) != 8 or not row[0].isdecimal():
+            raise RuntimeError("Incomplete NVENC session row")
+        gpu, session, process = row[:3]
+        if row[1:] == ["-"] * 7:
+            if gpu in devices:
+                raise RuntimeError("Repeated NVENC device row")
+            devices[gpu] = set()
+            continue
+        if not all(v.isdecimal() for v in (session, process, row[4], row[5])) or any(
+            v != "-" and not v.isdecimal() for v in row[6:]
+        ):
+            raise RuntimeError("Invalid NVENC session data")
+        if gpu in devices and (not devices[gpu] or session in devices[gpu]):
+            raise RuntimeError("Repeated NVENC session row")
+        devices.setdefault(gpu, set()).add(session)
+        if process == str(pid):
+            sessions[gpu, session] = row[3:6]
+    if not totals or totals != {gpu: len(ids) for gpu, ids in devices.items()}:
+        raise RuntimeError("NVENC session report disagrees with device totals")
     if len(sessions) != expected or not all(row[0] == "H.264" for row in sessions.values()):
         raise RuntimeError(f"Expected {expected} OBS NVENC H.264 sessions, got {sessions}")
     return sessions

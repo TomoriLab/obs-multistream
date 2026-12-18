@@ -270,29 +270,74 @@ class TransportModes(unittest.TestCase):
         both.check(0)
         self.assertTrue(both.outputs_stopped(True))
 
-    def test_main_encoder_reuse_has_two_total_video_sessions(self):
+    header = (
+        b"# GPU Session Process Codec H V Average Average\n# Idx Id Id Type Res Res FPS Latency(us)\n"
+    )
+    first_session = b"0 41 123 H.264 1280 720 30 700\n"
+
+    def sample(self, report, counts, expected, code=0):
         from endurance import sample_nvenc
         from unittest.mock import patch
 
-        with patch("endurance.subprocess.Popen") as start:
+        with (
+            patch("endurance.subprocess.Popen") as start,
+            patch("endurance.subprocess.check_output", return_value=counts),
+        ):
             process = start.return_value.__enter__.return_value
-            process.communicate.return_value = (
-                b"0 41 123 H.264 1280 720 0 0\n0 42 123 H.264 640 360 0 0\n",
-                None,
-            )
-            self.assertEqual(len(sample_nvenc(123, 2)), 2)
-            with self.assertRaises(RuntimeError):
-                sample_nvenc(123, 3)
+            process.returncode = code
+            process.communicate.return_value = (report, None)
+            return sample_nvenc(123, expected)
+
+    def test_main_encoder_reuse_has_two_total_video_sessions(self):
+        report = self.header + self.first_session + b"0 42 123 H.264 640 360 0 0\n"
+        self.assertEqual(len(self.sample(report, b"0, 2\n", 2)), 2)
+        with self.assertRaises(RuntimeError):
+            self.sample(report, b"0, 2\n", 3)
 
     def test_a_repeated_nvenc_observation_is_not_a_second_session(self):
-        from endurance import sample_nvenc
-        from unittest.mock import patch
+        with self.assertRaisesRegex(RuntimeError, "session"):
+            self.sample(self.header + self.first_session * 2, b"0, 2\n", 2)
 
-        with patch("endurance.subprocess.Popen") as start:
-            process = start.return_value.__enter__.return_value
-            process.communicate.return_value = (b"0 42 123 H.264 1280 720 30 700\n" * 2, None)
-            with self.assertRaisesRegex(RuntimeError, "session"):
-                sample_nvenc(123, 2)
+    def test_an_empty_or_failed_driver_query_cannot_prove_session_release(self):
+        for code, data in ((0, b""), (0, b"unexpected result\n"), (1, b"driver failure\n")):
+            with self.subTest(code=code, data=data), self.assertRaises(RuntimeError):
+                self.sample(data, b"0, 0\n", 0, code=code)
+
+    def test_headers_alone_do_not_prove_all_encoder_sessions_are_closed(self):
+        empty = self.header + b"0 - - - - - - -\n"
+        for counts in (b"", b"N/A\n", b"0, 1\n", b"0, 0\n1, 1\n"):
+            with self.subTest(counts=counts), self.assertRaises(RuntimeError):
+                self.sample(empty, counts, 0)
+        with self.assertRaises(RuntimeError):
+            self.sample(self.header, b"0, 0\n", 0)
+        self.assertEqual(self.sample(empty, b"0, 0\n", 0), [])
+
+    def test_a_truncated_last_row_cannot_hide_a_hardware_session(self):
+        for tail in (b"0 42 123 H.264 640", b"0 42 123 H.264\n", b""):
+            with self.subTest(tail=tail), self.assertRaises(RuntimeError):
+                self.sample(self.header + self.first_session + tail, b"0, 2\n", 1)
+
+    def test_sessions_must_coexist_in_one_complete_report(self):
+        second = b"0 42 123 H.264 640 360 0 0\n"
+        for separator in (b"", self.header):
+            with self.subTest(separator=separator), self.assertRaises(RuntimeError):
+                self.sample(self.header + self.first_session + separator + second, b"0, 1\n", 2)
+
+    def test_unrecognized_columns_and_damaged_samples_fail_closed(self):
+        for report in (
+            self.first_session,
+            self.header.replace(b"Process", b"Device") + self.first_session,
+            self.header + self.first_session.replace(b"720", b"bad"),
+            self.header + self.first_session.replace(b"700", b"\xff"),
+        ):
+            with self.subTest(report=report), self.assertRaises(RuntimeError):
+                self.sample(report, b"0, 1\n", 1)
+
+    def test_device_totals_validate_the_report_without_attributing_other_processes(self):
+        report = self.header + self.first_session + b"1 79 456 AV1 720 480 30 650\n"
+        self.assertEqual(self.sample(report, b"0, 1\n1, 1\n", 1), [["H.264", "1280", "720"]])
+        with self.assertRaises(RuntimeError):
+            self.sample(report, b"0, 2\n1, 0\n", 1)
 
     def test_encrypted_srt_requires_a_passphrase_on_both_ends(self):
         from endurance import Receiver, configure_destinations
