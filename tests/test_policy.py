@@ -31,6 +31,23 @@ class WorkspaceRules(unittest.TestCase):
 
 
 class ContinuousIntegration(unittest.TestCase):
+    def test_native_job_checks_both_packages_without_publishing(self):
+        content = (ROOT / ".github/workflows/native.yml").read_text("utf-8")
+        build, _, verification = content.partition("for profile in debug release; do")
+        self.assertIn("run: cargo native-release", build)
+        self.assertNotIn("contents: write", content)
+        self.assertNotIn("gh release", content)
+        for check in (
+            'staging="$RUNNER_TEMP/staged-$profile"',
+            'scripts/package.py --profile "$profile" --output "$staging"',
+            'tests/obs/load.py --check-abi "$staging/$module_path"',
+            'plutil -lint "$contents/Info.plist"',
+            "for binary in obs-multistream obs-multistream-settings",
+            'test "$(lipo -archs "$contents/MacOS/$binary")" = arm64',
+        ):
+            with self.subTest(check=check):
+                self.assertIn(check, verification)
+
     def test_runners_and_read_only_checkout(self):
         for name in ("native", "tests"):
             with self.subTest(name=name):

@@ -118,41 +118,45 @@ jobs:
           /usr/bin/python3 tests/settings/native_transfer.py target/debug/obs-multistream-settings
           export OBS_TEST_RESULTS="$RUNNER_TEMP/appearance"
           tests/obs/run.sh appearance target/debug/obs-multistream-settings /tmp/results ko
-      - name: Stage native artifacts and notices
-        run: '"$PYTHON" scripts/package.py --profile debug --output "$RUNNER_TEMP/staged"'
-      - name: Load the staged module and verify the OBS 33 ABI
+      - name: Build the release module and GPUI settings application
+        run: cargo native-release
+      - name: Stage debug and release packages and verify the OBS 33 ABI
         run: |
           set -eu
-          bundle="$RUNNER_TEMP/staged/obs-multistream"
           case "$RUNNER_OS" in
             Linux)
               export LD_LIBRARY_PATH="$CMAKE_PREFIX_PATH/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-              module="$bundle/obs-multistream.so"
+              module_path="obs-multistream/obs-multistream.so"
               ;;
             Windows)
-              module="$bundle/obs-multistream.dll"
+              module_path="obs-multistream/obs-multistream.dll"
               ;;
             macOS)
               IFS=: read -r -a prefixes <<< "$CMAKE_PREFIX_PATH"
               framework_paths=()
               library_paths=()
               for prefix in "${prefixes[@]}"; do
+                test -n "$prefix" || continue
                 framework_paths+=("$prefix/Frameworks" "$prefix/lib")
                 library_paths+=("$prefix/lib")
               done
               DYLD_FRAMEWORK_PATH="$(IFS=:; printf '%s' "${framework_paths[*]}")"
               DYLD_LIBRARY_PATH="$(IFS=:; printf '%s' "${library_paths[*]}")"
               export DYLD_FRAMEWORK_PATH DYLD_LIBRARY_PATH
-              module="$bundle.plugin/Contents/MacOS/obs-multistream"
+              module_path="obs-multistream.plugin/Contents/MacOS/obs-multistream"
               ;;
             *) exit 1 ;;
           esac
-          "$PYTHON" tests/obs/load.py --check-abi "$module"
-      - name: Check Apple Silicon slice and bundle manifest
-        if: runner.os == 'macOS'
-        run: |
-          contents="$RUNNER_TEMP/staged/obs-multistream.plugin/Contents"
-          plutil -lint "$contents/Info.plist"
-          for binary in obs-multistream obs-multistream-settings; do
-            test "$(lipo -archs "$contents/MacOS/$binary")" = arm64
+          for profile in debug release; do
+            staging="$RUNNER_TEMP/staged-$profile"
+            echo "Checking the $profile package on $RUNNER_OS"
+            "$PYTHON" scripts/package.py --profile "$profile" --output "$staging"
+            "$PYTHON" tests/obs/load.py --check-abi "$staging/$module_path"
+            if [[ "$RUNNER_OS" == macOS ]]; then
+              contents="$staging/obs-multistream.plugin/Contents"
+              plutil -lint "$contents/Info.plist"
+              for binary in obs-multistream obs-multistream-settings; do
+                test "$(lipo -archs "$contents/MacOS/$binary")" = arm64
+              done
+            fi
           done
