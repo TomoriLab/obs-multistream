@@ -182,6 +182,21 @@ class EncoderLogLifecycleTests(unittest.TestCase):
         payload = b"\n".join(lines) + (b"\n" if lines else b"")
         return EncoderLog(BytesIO(payload))
 
+    def test_second_video_session_can_reuse_the_only_audio_encoder(self):
+        log = self._read_log(
+            [
+                b"encoder 'oms-v-1' (obs_nvenc) created",
+                b"encoder 'oms-a-1' (ffmpeg_aac) created",
+                b"encoder 'oms-v-2' (obs_nvenc) created",
+                b"encoder 'oms-v-2' (obs_nvenc) destroyed",
+                b"encoder 'oms-v-1' (obs_nvenc) destroyed",
+                b"encoder 'oms-a-1' (ffmpeg_aac) destroyed",
+            ]
+        )
+        log.check(2, audio=1)
+        with self.assertRaisesRegex(RuntimeError, "audio"):
+            log.check(2, audio=2)
+
     def test_check_rejects_missing_audio_encoder_destruction(self):
         log = self._read_log(
             [

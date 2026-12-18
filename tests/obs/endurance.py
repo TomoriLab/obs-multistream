@@ -474,10 +474,11 @@ class EncoderLog:
     def outputs_stopped(self, recording):
         return self.stream_stopped.is_set() and (not recording or self.record_stopped.is_set())
 
-    def check(self, expected, *, outputs=None):
+    def check(self, expected, *, audio=None, outputs=None):
         self.worker.join(timeout=5)
+        expected_audio = expected if audio is None else audio
         video_ok = self.created == expected and self.destroyed == expected
-        audio_ok = self.audio_created == expected and self.audio_destroyed == expected
+        audio_ok = self.audio_created == self.audio_destroyed == expected_audio
         outputs_ok = self.outputs_created == self.outputs_destroyed and (
             outputs is None or self.outputs_created == outputs
         )
@@ -486,7 +487,7 @@ class EncoderLog:
             raise RuntimeError(
                 "Encoder lifecycle mismatch: "
                 f"video {self.created} created/{self.destroyed} destroyed (expected {expected}), "
-                f"audio {self.audio_created} created/{self.audio_destroyed} destroyed (expected {expected}), "
+                f"audio {self.audio_created} created/{self.audio_destroyed} destroyed (expected {expected_audio}), "
                 f"outputs {self.outputs_created} created/{self.outputs_destroyed} destroyed (expected {expected_outputs})"
                 + (", drain thread still alive" if self.worker.is_alive() else "")
             )
