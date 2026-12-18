@@ -2,11 +2,11 @@
 
 [English](../../README.md) · 한국어
 
-OBS Studio의 프로그램 영상과 선택한 오디오 트랙을 여러 서버로 보내는 Rust 플러그인이다. 기본 방송과 함께 시작할 대상과 따로 제어할 대상을 한 도크에서 관리한다. 같은 조건의 송출지는 H.264 하드웨어 인코더와 AAC 인코더를 각각 공유한다.
+OBS Multistream은 OBS Studio에서 여러 RTMP·RTMPS·SRT 서버로 동시에 송출하는 Rust 플러그인이다. 한 도크에서 송출지별로 기본 방송을 따라가거나 독립적으로 송출하도록 설정한다. 같은 조건의 송출지는 H.264 하드웨어 인코더와 AAC 인코더를 공유한다.
 
 **개발 버전 0.1.0** · OBS Studio 33.0.3 · Rust 1.100.1 · Apache-2.0
 
-Linux x86_64에서 실제 OBS와 NVIDIA NVENC를 사용해 로컬 수신 시험을 진행했다. Windows x64와 macOS Apple Silicon은 빌드 대상이다. 운영체제별 확인 범위와 장시간 시험 결과는 [검증 기록](verification.ko.md)을 참조한다.
+GitHub Actions에서 Windows x64, macOS Apple Silicon, Linux x86_64용 네이티브 모듈을 빌드하고 OBS 33 ABI를 검사한다. 실제 송출 시험은 Linux에서 OBS와 NVIDIA NVENC를 사용해 로컬 수신기로 진행했다. 운영체제별 확인 범위와 장시간 시험 결과는 [검증 기록](verification.ko.md)을 참조한다.
 
 ## 사용하기
 

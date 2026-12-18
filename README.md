@@ -2,11 +2,11 @@
 
 English · [한국어](docs/ko/README.ko.md)
 
-OBS Multistream is a Rust plugin that sends the OBS program feed and selected audio tracks to multiple servers. Control each destination from one dock. Destinations can follow the main OBS stream or run independently. Outputs with matching settings share H.264 hardware encoders and AAC encoders.
+OBS Multistream is a Rust plugin for OBS Studio that streams to multiple RTMP, RTMPS and SRT destinations. Control each destination from one dock. Destinations can follow the main OBS stream or run independently. Outputs with matching settings share H.264 hardware encoders and AAC encoders.
 
 **Development build 0.1.0** · OBS Studio 33.0.3 · Rust 1.100.1 · Apache-2.0
 
-The Linux x86_64 build has been tested with OBS and NVIDIA NVENC against local receivers. Windows x64 and macOS on Apple Silicon are also build targets. See the [verification report](docs/en/verification.md) for platform coverage and endurance tests.
+GitHub Actions builds the native module and checks the OBS 33 ABI on Windows x64, macOS on Apple Silicon and Linux x86_64. Streaming tests run on Linux with OBS and NVIDIA NVENC against local receivers. See the [verification report](docs/en/verification.md) for platform coverage and endurance tests.
 
 ## Start streaming
 

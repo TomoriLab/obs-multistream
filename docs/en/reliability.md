@@ -47,11 +47,17 @@ Embed an 11-bit frame number, a visual marker lit for 3 frames every second, and
 | ST-04 | Delay connection responses and repeat cancel and stop-all 100 times | UI command handling p95 stays within 100 ms. Cleanup finishes within 5 seconds or isolates the destination as delayed cleanup. Continued actual transmission during isolation counts as a failure. Zero new streams start after cancellation. |
 | ST-05 | Trigger keychain lock, session switch, and application exit separately while one output is auto-retrying | Satisfies both the [keychain tests](settings.md#security-tests) and the [controller tests](output-control.md#controller-acceptance-tests). |
 
+During [ST-02](../../tests/obs/endurance.py), OBS splits its local MKV recording at 4 MiB. A test worker decodes both tracks of each closed file before the monitor removes it. The monitor retains the active file and three recent segments. It checks the last files after OBS exits. A decode error, an empty track or a backlog of more than six files fails the test. The receiver rings retain only selected clips. Throughout the run, the monitor checks the frame count and media clock of each receiver. A missing SRT drop counter remains unknown.
+
+The test compares the initial and final NVENC session IDs and resolutions. On exit, the number of plugin video encoders, audio encoders and outputs created must match the expected counts and the corresponding destruction counts. These checks cover OBS objects visible in verbose test logs. They cannot prove that the driver freed every allocation.
+
 ## Resource Savings Evaluation
 
 Calculate CPU usage by dividing the process CPU time delta by elapsed wall time, with one logical core equal to 100%. Record memory as process RSS, and record GPU encode, render, and copy engines separately from dedicated memory. On Apple Silicon, measure unified memory and memory pressure and do not double-count them as VRAM.
 
 The [benchmark](../../tests/obs/benchmark.py) reports the median and p95 of per-interval CPU usage. The supplementary mean divides the total CPU time between the first and last measured samples by the actual elapsed time. It is less sensitive to tick quantization and uneven sampling. Peak RSS, file descriptor and thread counts refer to the OBS process at the sampled times. The acceptance criteria still use the median.
+
+A separate test worker checks NVENC session IDs and requests per-process encoder utilization and frame buffer memory from `nvidia-smi pmon` every 30 seconds during measurement. It filters on the OBS process ID and GPU. A missing value or conflicting values for the same counter are excluded from that counter's median. A zero reading remains a valid sample. The report includes the number of usable samples for each counter. A driver that lacks these optional counters must still report the expected NVENC sessions.
 
 | Comparison | Initial Target |
 | --- | --- |

@@ -8,11 +8,11 @@ Tests ran on December 18, 2026, Korea Standard Time. Network tests used a privat
 
 ## Coverage
 
-| Platform | Verified locally | Still to verify |
+| Platform | Verified locally or on GitHub Actions | Still to verify |
 | --- | --- | --- |
 | Linux x86_64 | Release build on Ubuntu 26.04 with the OBS 33.0.3 SDK and Qt 6.10.2. Module loading, reception and decoding on Debian forky/sid with OBS 33.0.3, Qt 6.11.2 and FFmpeg 9.1. | Production accounts, complex game scenes, sustained WAN streaming, multi-GPU setups and physical VAAPI devices |
-| Windows x64 MSVC | Cross-target Clippy on nine Rust crates, including the Windows credential path. Package layout tests. | Native linking, OBS, Credential Manager, NVENC, QSV, AMF and signing on Windows |
-| macOS on Apple Silicon | Cross-target Clippy on nine arm64 Rust crates, including the Keychain path. Bundle and Info.plist tests. | Native linking, OBS, Keychain access, VideoToolbox, signing and notarization on Apple Silicon |
+| Windows x64 MSVC | Native debug build, GPUI settings tests, staged DLL, exported symbols and OBS 33 ABI | Running OBS on Windows, Credential Manager access, D3D11 rendering, NVENC, QSV, AMF and signing |
+| macOS on Apple Silicon | Native debug build with the Metal toolchain, settings tests, arm64 checks on both binaries, Info.plist validation, module loading and OBS 33 ABI | Running OBS on Apple Silicon, Keychain access, Metal rendering, VideoToolbox, signing and notarization |
 
 The Linux machine has an Intel Core i9-14900K with 32 logical CPUs and a GeForce RTX 5080 with driver 620.85.02. OBS rendered synthetic scenes with Mesa software rendering on a virtual display and encoded H.264 on the physical NVENC device. CPU usage may differ from a desktop with GPU compositing.
 
@@ -21,18 +21,18 @@ The Linux machine has an Intel Core i9-14900K with 32 logical CPUs and a GeForce
 | `obs-multistream.so` | `9d705b1d40169edd2694cc79a8d388d864136b5ded176f5b978856cd23b1a04b` |
 | `obs-multistream-settings` | `7234cc77c7120588f6d630f8d0089529ae5e3fffbf81bbe83164b40e3cc7d9f6` |
 
-### GPUI cross-checks
+### Native builds on GitHub Actions
 
-The settings executable and tests passed Rust type checking and Clippy for `x86_64-pc-windows-msvc` and `aarch64-apple-darwin` on Linux. For Windows, GPUI 0.3.0 supplies empty shader objects for non-Windows debug checks. A Windows SDK build is still required for D3D11. For Apple Silicon, the default build stopped at the missing `shaders.metallib`. A separate check used GPUI's `runtime_shaders` feature. A temporary host copy of the GPUI build helper generated the scene header and Metal source on Linux. The project manifest, lockfile and registry sources were unchanged. Xcode must still compile and validate Metal on the target.
+[Native builds](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023443) compiled the OBS plugin and the GPUI application for all three targets at [d220012](https://github.com/TomoriLab/obs-multistream/commit/d22001206534c4e2e089f3188441abd75e691d8b). Each runner staged its own debug package and ran the [ABI check](../../tests/obs/load.py). The check opens the binary, reads the plugin name and API version and resolves the required symbols. Only the Linux integration tests launched a full OBS instance. The Windows and macOS runners did not invoke `obs_module_load`.
 
 ## Automated tests
 
-- Rust 1.100.1 passed `cargo fmt-check`, `cargo lint` and Clippy across all native targets. The default debug and release runs passed 270 tests each. Native debug and release runs passed 306 each. The same cases run in multiple configurations.
+- Rust 1.100.1 passed `cargo fmt-check`, `cargo lint` and Clippy across all native targets. The default debug and release runs passed 272 tests each. Native debug and release runs passed 308 each. The same cases run in multiple configurations.
 - Three tests require an external test environment, with two more when building native features. Separate runs covered [RTMP and TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), the [settings window and parent process](../../tests/settings/launch.rs) and [GPUI input and saves](../../tests/settings/native_ipc.rs).
 - Native tests exercised the Qt dock, name resolution, CUDA and VAAPI device enumeration and [encoder callback lifetime](../../tests/obs/test-capture.sh). Callback tests ran under AddressSanitizer and UndefinedBehaviorSanitizer. Linux credential tests used a private D-Bus session and GNOME Keyring.
-- Python discovery covered 23 packaging, SDK, Git ignore, workflow and documentation tests, plus 89 tests for the OBS harness. [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
+- Python discovery covered 23 packaging, SDK, Git ignore, workflow and documentation tests, plus 109 tests for the OBS harness. [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
 - Catalog checks covered 478 messages per language across 72 PO files. In English, Korean and Japanese, the settings window retained the selected GPU after save, forced termination, restart and a clean exit from OBS.
-- `actionlint` checked the [domain](../../.github/workflows/tests.yml), [native](../../.github/workflows/native.yml), [CodeQL](../../.github/workflows/codeql.yml) and [Dependency Review](../../.github/workflows/dependency-review.yml) workflows. The security action inputs matched the pinned action definitions. The CodeQL CMake commands compiled the actual Qt/OBS bridge on Ubuntu 26.04. These checks cover configuration and compilation only. See [GitHub security prerequisites](security.md#github-security-checks). No GitHub-hosted run has been performed. Hardware tests require a separate Linux host with a physical GPU.
+- [Rust domain tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023319) passed on Linux, Windows and Apple Silicon. The macOS job ran on the second attempt after the first request timed out waiting for an available runner. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023395) reported zero findings in its four categories. `actionlint` checked all four workflows. [Dependency Review](security.md#dependency-review) runs only on pull requests, so the push did not exercise it.
 
 The [FLV clock test](../../tests/encoding/flv.rs) and [RTMP peer test](../../tests/rtmp/protocol.rs) inject timestamps at the extended 24-bit field threshold, at eight hours and across the 32-bit wrap. The peer reassembles multi-chunk video and checks the timestamps in the resulting FLV tags. The endurance test below measures actual elapsed time separately.
 
@@ -68,6 +68,16 @@ One CI.ME 4K Balanced trial ended with a broken pipe on the TLS test relay after
 - [SRT shutdown](../../tests/obs/srt-stop.py) passed nine cases covering normal and encrypted sessions, loss, incorrect secrets, silence, exit, cancellation and late responses. [Repeated RTMPS and SRT cancellation](../../tests/obs/cancel-cycles.py) produced zero late publications in 100 cycles and 200 canceled connections. After invoking Stop All from the OBS Tools menu, p95 acknowledgment was 15.3 ms and p95 time to idle was 164.1 ms. The longest drain was 175.3 ms. File descriptor count stayed level relative to cycle four.
 - The [start/stop test](../../tests/obs/cycles.py) completed 100 RTMP and SRT cycles. The longest drain was 0.417 s. The test confirmed that the default Cancel button retained the synthetic credential and explicit removal cleared it. All output and encoder creation counts matched their destruction counts. Open file descriptors remained at 63. OBS RSS increased by 13.1 MiB between cycles 10 and 100. RSS includes the host, drivers and allocators, so matched handle counts alone cannot rule out memory growth.
 - A [late-join probe](../../tests/obs/joins.py) joined an existing RTMP stream, forced a connection reset, waited for a new publication and used the individual Stop button in the OBS dock. A 205-second trial with main encoder reuse, encrypted SRT and recording completed four cycles and eight publications. The longest time from clicking Stop in the dock to idle was 0.391 s. The three protected destinations stayed live. The single additional video encoder was released at shutdown.
+
+### Credential checks during reconnect
+
+In the [retry test](../../tests/obs/keychain.py), two RTMP destinations shared one video encoder. One used a saved key in a temporary GNOME Keyring and the other used a session key. The test reset the first connection and waited for the plugin to enter the retry state.
+
+- **Keyring lock** — The first destination reconnected once with the approval for the current broadcast. The other connection kept receiving media. After Stop All, a manual start failed at the locked keyring without a new connection.
+- **OBS profile switch** — Switching to a second synthetic profile released the old outputs and NVENC session. A new settings process reported a new profile generation with no inherited destinations. Neither receiver saw a second publication.
+- **OBS exit** — Quitting during the pending retry closed both outputs without a second connection. All seven clips across the three cases decoded. The generated key did not appear in the inspected OBS log, IPC reports or JSON and INI settings.
+
+These tests used an isolated Linux D-Bus session. They did not exercise desktop account switching or the Windows and macOS credential stores.
 
 ### Sustained receiver faults
 
@@ -123,6 +133,9 @@ tests/obs/run.sh pressure "$plugin"
 tests/obs/run.sh srt-stop "$plugin"
 tests/obs/run.sh cancel-cycles "$plugin" --count 100
 tests/obs/run.sh cycles "$plugin" --count 100
+for scenario in lock profile exit; do
+    tests/obs/run.sh keychain "$plugin" --scenario "$scenario" || exit 1
+done
 tests/obs/run.sh isolation "$plugin" --seconds 300 --blackout 60 --markers
 tests/obs/run.sh endurance "$plugin" --seconds 205 --report-every 15 --record --srt-encrypted --reuse-main --join-interval 45
 ```

@@ -58,8 +58,10 @@ RustSec 데이터베이스 [79da0be](https://github.com/RustSec/advisory-db/comm
 
 비공개 조직 저장소는 GitHub Code Security 또는 이에 해당하는 Advanced Security 지원이 필요하다. 워크플로 기반 고급 설정을 사용한다. [기본 설정은 별도 워크플로를 중지하고 결과 업로드를 막을 수 있다](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/results-different-than-expected). 이 워크플로는 저장소의 이용 권한이나 보안 설정을 변경하지 않는다.
 
+첫 검사에서 Rust 시험용 자격 증명에 쓰인 상수 31건과 Python 시험용 TLS 설정 1건이 발견됐다. [Rust 시험용 자격 증명](../../tests/fixtures/credentials.rs)은 실행할 때마다 생성하고 [로컬 시험용 클라이언트와 서버](../../tests/obs/rtmps.py)는 TLS 1.2 이상을 요구하도록 수정했다. [재검사](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023395)에서는 네 항목 모두 경고가 0건이었다. GitHub에서 32건의 상태가 모두 `fixed`로 바뀌었다. 경고를 무시하거나 경로와 쿼리를 검사에서 제외한 사례는 없다.
+
 ### Dependency Review
 
 [Dependency Review](../../.github/workflows/dependency-review.yml)는 읽기 권한으로 풀 리퀘스트의 기준 커밋과 제안 커밋을 비교한다. 의존성 그래프 API를 직접 사용한다. 제안 코드를 체크아웃하거나 댓글을 게시하지 않으며 OpenSSF Scorecard 조회도 끈다. 런타임·개발·분류 미상 의존성에서 심각도 낮음 이상의 알려진 취약점이 새로 들어오면 검사를 실패로 처리한다. 수정 버전이 알려져 있으면 요약에 표시한다.
 
-비공개 조직 저장소의 [GitHub 의존성 검토](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review)에는 의존성 그래프와 Code Security 지원이 필요하다. 라이선스 검사 기능은 켜되 프로젝트별 허용 목록은 따로 지정하지 않았다. 호환성은 [배포 고지](THIRD_PARTY.ko.md)를 기준으로 검토한다. 기존 의존성을 포함한 전체 잠금 파일은 별도의 [RustSec 검사](../../.github/workflows/tests.yml)에서 계속 확인한다.
+첫 풀 리퀘스트 전에 [의존성 그래프를 켠다](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/enable-dependency-graph). 비공개 조직 저장소에서 [의존성 검토](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review)를 사용하려면 Code Security 지원도 필요하다. 푸시 워크플로가 성공해도 풀 리퀘스트 검사의 동작은 따로 확인해야 한다. 라이선스 검사 기능은 켜되 프로젝트별 허용 목록은 따로 지정하지 않았다. 호환성은 [배포 고지](THIRD_PARTY.ko.md)를 기준으로 검토한다. 기존 의존성을 포함한 전체 잠금 파일은 별도의 [RustSec 검사](../../.github/workflows/tests.yml)에서 계속 확인한다.
