@@ -117,8 +117,14 @@ class TestCA:
                     "server.crt",
                 )
                 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                context.minimum_version = ssl.TLSVersion.TLSv1_2
                 context.load_cert_chain(Path(private, "server.crt"), Path(private, "server.key"))
                 self.contexts[mismatch] = context
+
+    def client_context(self) -> ssl.SSLContext:
+        context = ssl.create_default_context(cafile=str(self.trust_dir / "ca-certificates.crt"))
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        return context
 
     def context(self, mismatch):
         return self.contexts[mismatch]

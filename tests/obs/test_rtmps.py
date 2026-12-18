@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+import signal
 import ssl
 import time
 from pathlib import Path
@@ -115,6 +116,15 @@ class StopBoundaryTests(unittest.TestCase):
 
 
 class TestRTMPSHarness(unittest.TestCase):
+    def test_local_clients_and_relays_require_tls_12_or_newer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            ca = TestCA(Path(tmp_dir) / "test-ca")
+            client = ca.client_context()
+            self.assertTrue(client.check_hostname)
+            self.assertEqual(client.verify_mode, ssl.CERT_REQUIRED)
+            for context in (client, ca.context(True), ca.context(False)):
+                self.assertGreaterEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
+
     def test_namespace_trust_and_cleanup(self) -> None:
         with tempfile.TemporaryDirectory(prefix="rtmps-isolation-") as tmp_dir:
             home = Path(tmp_dir)
@@ -191,12 +201,18 @@ class TestRTMPSHarness(unittest.TestCase):
             with RTMPSRelay(ca, home / "cancel.flv", hold=True) as relay:
                 command = ca.wrap(_publish_command(f"{relay.server}/test"), home)
                 with subprocess.Popen(
-                    command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                    command,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,
                 ) as client:
                     try:
                         self.assertTrue(relay.hello.wait(5))
                     finally:
-                        client.kill()
+                        # Stop both bubblewrap and FFmpeg before releasing the pending ServerHello.
+                        # Killing only the wrapper allowed its child to finish the handshake.
+                        if client.poll() is None:
+                            os.killpg(client.pid, signal.SIGKILL)
                 relay.release()
                 self.assertTrue(relay.closed.wait(5))
                 self.assertFalse(relay.publish_requested or relay.published)
@@ -253,7 +269,7 @@ class TestRTMPSHarness(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             home = Path(tmp_dir)
             ca = TestCA(home / "test-ca")
-            client = ssl.create_default_context(cafile=str(ca.trust_dir / "ca-certificates.crt"))
+            client = ca.client_context()
             with RTMPSRelay(ca, home / "rejected.flv", mismatch=True) as relay:
                 with socket.create_connection(("127.0.0.1", relay.port), timeout=3) as connection:
                     with self.assertRaises(ssl.SSLCertVerificationError):
