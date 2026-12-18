@@ -30,15 +30,17 @@ fn peer_with_notice(
     let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind");
     let endpoint = format!("rtmp://{}/live", listener.local_addr().expect("addr"));
     let handle = thread::spawn(move || {
-        let cutoff = Instant::now() + TIMEOUT;
+        // A failed address may consume a full dial timeout before this listener is tried.
+        let accept_by = Instant::now() + TIMEOUT * 2;
         listener.set_nonblocking(true).expect("nonblocking");
         let (mut socket, _) = loop {
             if let Ok(pair) = listener.accept() {
                 break pair;
             }
-            assert!(Instant::now() < cutoff, "client did not connect");
+            assert!(Instant::now() < accept_by, "client did not connect");
             thread::sleep(Duration::from_millis(4));
         };
+        let publish_by = Instant::now() + TIMEOUT;
         // Some platforms inherit the listener's nonblocking flag on accept. The peer below
         // uses blocking reads and writes with deadlines, including for fragmented handshakes.
         socket
@@ -92,7 +94,7 @@ fn peer_with_notice(
             {
                 break;
             }
-            assert!(Instant::now() < cutoff, "publish deadline");
+            assert!(Instant::now() < publish_by, "publish deadline");
         }
         task(socket, session);
     });
@@ -303,13 +305,14 @@ fn the_ffmpeg_exception_is_single_use_and_exactly_matched() {
 
 #[test]
 fn pre_resolved_host_uses_supplied_addresses_only() {
-    use std::net::Ipv4Addr;
+    use std::net::{Ipv4Addr, Ipv6Addr};
     let (endpoint, task) = peer(|mut socket, _| {
         let mut probe = [0];
         assert!(matches!(socket.read(&mut probe), Ok(0) | Err(_)));
     });
     let named = endpoint.replace("127.0.0.1", "rtmp-test.invalid");
-    let mut addresses = vec![Ipv4Addr::new(127, 0, 0, 2).into(); 12];
+    // Use the other loopback family. Secondary 127/8 aliases need explicit setup on some hosts.
+    let mut addresses = vec![Ipv6Addr::LOCALHOST.into(); 12];
     addresses.push(Ipv4Addr::LOCALHOST.into());
     let publisher = Publisher::connect_resolved(&named, KEY, Cancellation::default(), &addresses)
         .expect("duplicates do not hide the live peer");
