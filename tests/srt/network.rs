@@ -1,22 +1,49 @@
 #![allow(clippy::expect_used)]
 use super::*;
 
-#[test]
-fn a_truncated_datagram_does_not_hide_a_waiting_control_response() {
+fn datagram_pair() -> (UdpSocket, UdpSocket, SocketAddr) {
     let listener = UdpSocket::bind("127.0.0.1:0").expect("listener");
     let sender = UdpSocket::bind("127.0.0.1:0").expect("sender");
-    listener.set_nonblocking(true).expect("nonblocking");
+    listener
+        .connect(sender.local_addr().expect("sender address"))
+        .expect("connect to the test peer");
     let address = listener.local_addr().expect("listen address");
+    (listener, sender, address)
+}
+
+#[test]
+fn a_truncated_datagram_does_not_hide_a_waiting_control_response() {
+    let (listener, sender, address) = datagram_pair();
+    // Peeking the first packet does not tell us when the second datagram reaches the socket.
+    // Bound this single-call check while allowing either delivery order in the scheduler.
+    listener
+        .set_read_timeout(Some(Duration::from_secs(1)))
+        .expect("read deadline");
     sender.send_to(&[0; 4], address).expect("short packet");
     sender
         .send_to(&[0x80; 16], address)
         .expect("control packet");
     let mut data = [0; MAX_DATAGRAM];
-    let until = Instant::now() + Duration::from_secs(1);
-    while listener.peek_from(&mut data).is_err() && Instant::now() < until {
-        thread::yield_now();
-    }
     assert_eq!(receive(&listener, &mut data), Ok(Some(16)));
+    assert_eq!(data.first(), Some(&0x80));
+}
+
+#[test]
+fn nonblocking_control_reads_retry_after_a_gap_in_delivery() {
+    let (listener, sender, address) = datagram_pair();
+    listener.set_nonblocking(true).expect("nonblocking");
+    let mut data = [0; MAX_DATAGRAM];
+    for (payload, expected) in [(&[0_u8; 4][..], None), (&[0x80; 16][..], Some(16))] {
+        sender.send_to(payload, address).expect("test packet");
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while let Err(error) = listener.peek(&mut data) {
+            assert_eq!(error.kind(), ErrorKind::WouldBlock);
+            assert!(Instant::now() < deadline, "test datagram did not arrive");
+            thread::yield_now();
+        }
+        assert_eq!(receive(&listener, &mut data), Ok(expected));
+        assert_eq!(receive(&listener, &mut data), Ok(None));
+    }
     assert_eq!(data.first(), Some(&0x80));
 }
 
