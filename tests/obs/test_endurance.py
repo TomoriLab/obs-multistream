@@ -174,6 +174,71 @@ class ResourceGuardTest(unittest.TestCase):
             p.check(11.0, 10.0)
 
 
+class EncoderLogLifecycleTests(unittest.TestCase):
+    def _read_log(self, lines):
+        from io import BytesIO
+        from endurance import EncoderLog
+
+        payload = b"\n".join(lines) + (b"\n" if lines else b"")
+        return EncoderLog(BytesIO(payload))
+
+    def test_check_rejects_missing_audio_encoder_destruction(self):
+        log = self._read_log(
+            [
+                b"debug: encoder 'oms-v-1' (obs_nvenc) created",
+                b"debug: encoder 'oms-a-1' (ffmpeg_aac) created",
+                b"debug: output 'oms-output-1' (rtmp) created",
+                b"debug: output 'oms-output-1' (rtmp) destroyed",
+                b"debug: encoder 'oms-v-1' (obs_nvenc) destroyed",
+            ]
+        )
+
+        with self.assertRaises(RuntimeError):
+            log.check(1)
+        self.assertEqual((log.created, log.destroyed), (1, 1))
+        self.assertEqual((log.audio_created, log.audio_destroyed), (1, 0))
+        self.assertEqual((log.outputs_created, log.outputs_destroyed), (1, 1))
+
+    def test_check_rejects_missing_private_output_destruction(self):
+        log = self._read_log(
+            [
+                b"debug: encoder 'oms-v-1' (obs_nvenc) created",
+                b"debug: encoder 'oms-a-1' (ffmpeg_aac) created",
+                b"debug: output 'oms-output-1' (rtmp) created",
+                b"debug: encoder 'oms-a-1' (ffmpeg_aac) destroyed",
+                b"debug: encoder 'oms-v-1' (obs_nvenc) destroyed",
+            ]
+        )
+
+        with self.assertRaises(RuntimeError):
+            log.check(1)
+        self.assertEqual((log.created, log.destroyed), (1, 1))
+        self.assertEqual((log.audio_created, log.audio_destroyed), (1, 1))
+        self.assertEqual((log.outputs_created, log.outputs_destroyed), (1, 0))
+
+    def test_check_accepts_reused_encoders_and_enforces_exact_output_count(self):
+        log = self._read_log(
+            [
+                b"debug: encoder 'oms-v-1' (obs_nvenc) created",
+                b"debug: encoder 'oms-a-1' (ffmpeg_aac) created",
+                b"debug: output 'oms-output-1' (rtmp) created",
+                b"debug: output 'oms-output-2' (rtmp) created",
+                b"debug: output 'oms-output-1' (rtmp) destroyed",
+                b"debug: output 'oms-output-2' (rtmp) destroyed",
+                b"debug: encoder 'oms-a-1' (ffmpeg_aac) destroyed",
+                b"debug: encoder 'oms-v-1' (obs_nvenc) destroyed",
+            ]
+        )
+
+        log.check(1)
+        log.check(1, outputs=2)
+        self.assertEqual((log.created, log.destroyed), (1, 1))
+        self.assertEqual((log.audio_created, log.audio_destroyed), (1, 1))
+        self.assertEqual((log.outputs_created, log.outputs_destroyed), (2, 2))
+        with self.assertRaises(RuntimeError):
+            log.check(1, outputs=1)
+
+
 class TransportModes(unittest.TestCase):
     def test_wait_for_obs_native_stream_and_recording_teardown_before_menu_actions(self):
         from io import BytesIO
@@ -197,12 +262,22 @@ class TransportModes(unittest.TestCase):
         with patch("endurance.subprocess.Popen") as start:
             process = start.return_value.__enter__.return_value
             process.communicate.return_value = (
-                b"0 0 123 H.264 1280 720 0 0\n0 0 123 H.264 640 360 0 0\n",
+                b"0 41 123 H.264 1280 720 0 0\n0 42 123 H.264 640 360 0 0\n",
                 None,
             )
             self.assertEqual(len(sample_nvenc(123, 2)), 2)
             with self.assertRaises(RuntimeError):
                 sample_nvenc(123, 3)
+
+    def test_a_repeated_nvenc_observation_is_not_a_second_session(self):
+        from endurance import sample_nvenc
+        from unittest.mock import patch
+
+        with patch("endurance.subprocess.Popen") as start:
+            process = start.return_value.__enter__.return_value
+            process.communicate.return_value = (b"0 42 123 H.264 1280 720 30 700\n" * 2, None)
+            with self.assertRaisesRegex(RuntimeError, "session"):
+                sample_nvenc(123, 2)
 
     def test_encrypted_srt_requires_a_passphrase_on_both_ends(self):
         from endurance import Receiver, configure_destinations

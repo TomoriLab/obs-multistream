@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -244,7 +245,46 @@ def sealed_segment(directory, pid):
     return None
 
 
+def decode_av(path):
+    # Require both streams to produce frames, including the short final recording after Stop.
+    result = subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-xerror",
+            "-err_detect",
+            "explode",
+            "-abort_on",
+            "empty_output_stream",
+            "-threads",
+            "1",
+            "-filter_threads",
+            "1",
+            "-i",
+            str(path),
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a:0",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        timeout=12,
+    )
+    # Some Matroska demuxer errors are logged even when FFmpeg exits successfully.
+    if result.returncode or result.stderr.strip():
+        raise RuntimeError(
+            f"Failed to decode {path.name}: {result.stderr[:256].decode(errors='replace')}"
+        )
+    return path
+
+
 def verify_clip(path, width, track):
+    decode_av(path)
     directory = path.parent
     data = json.loads(
         subprocess.check_output(
@@ -272,26 +312,6 @@ def verify_clip(path, width, track):
     frames = int(video["nb_read_packets"])
     if frames < 25 * duration or int(tracks["aac"]["nb_read_packets"]) < 30 * duration:
         raise RuntimeError(f"{directory.name}: insufficient video or audio packets")
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-nostdin",
-            "-v",
-            "error",
-            "-xerror",
-            "-threads",
-            "1",
-            "-i",
-            str(path),
-            "-t",
-            "3",
-            "-f",
-            "null",
-            "-",
-        ],
-        check=True,
-        timeout=12,
-    )
     with contextlib.redirect_stdout(io.StringIO()):
         validate_audio(path, track)
     return dict(
@@ -344,17 +364,43 @@ RecSplitFileSize=4
     )
 
 
-def prune_recordings(folder):
-    # The directory is private to this generated OBS profile. Only delete older completed files.
-    clips = sorted(folder.glob("*.mkv"))
-    for finished in clips[:-4]:
-        finished.unlink()
-    if any(p.stat().st_size > 12 * 1024 * 1024 for p in clips[-4:]):
-        raise RuntimeError("OBS recording did not split")
-    return len(clips) >= 2
+class RecordingAudit:
+    """Verify every OBS recording before retiring it from the bounded test directory."""
+
+    def __init__(self, folder, worker):
+        self.folder = folder
+        self.worker = worker
+        self.pending = None
+        self.decoded = 0
+
+    def collect(self):
+        # Only the monitoring thread removes files, so storage accounting sees a stable set.
+        self.pending.result().unlink()
+        self.pending = None
+        self.decoded += 1
+
+    def poll(self):
+        if self.pending and self.pending.done():
+            self.collect()
+        clips = sorted(self.folder.glob("*.mkv"))
+        if len(clips) > 6 or any(p.stat().st_size > 12 * 1024 * 1024 for p in clips):
+            raise RuntimeError("OBS recording split or verification fell behind")
+        # Leave the active file and the three latest segments available for sampling.
+        if len(clips) > 4 and self.pending is None:
+            self.pending = self.worker.submit(decode_av, clips[0])
+        return clips[-1] if len(clips) >= 2 else None
+
+    def finish(self):
+        # The caller waits for the OBS recording stop and process exit before reading the tail.
+        if self.pending:
+            self.collect()
+        for path in sorted(self.folder.glob("*.mkv")):
+            decode_av(path)
+            self.decoded += 1
+        return self.decoded
 
 
-def sample_nvenc(pid, expected):
+def nvenc_sessions(pid, expected):
     # The utility reports all sessions periodically. Retain only this generated OBS instance.
     with subprocess.Popen(
         ["stdbuf", "-oL", "nvidia-smi", "encodersessions"],
@@ -368,10 +414,14 @@ def sample_nvenc(pid, expected):
             status.kill()
             stdout, _ = status.communicate(timeout=3)
     rows = [line.split() for line in stdout.decode("ascii", "replace").splitlines()]
-    sessions = [row[3:6] for row in rows if len(row) == 8 and row[2] == str(pid)]
-    if len(sessions) != expected or not all(row[0] == "H.264" for row in sessions):
+    sessions = {(row[0], row[1]): row[3:6] for row in rows if len(row) == 8 and row[2] == str(pid)}
+    if len(sessions) != expected or not all(row[0] == "H.264" for row in sessions.values()):
         raise RuntimeError(f"Expected {expected} OBS NVENC H.264 sessions, got {sessions}")
     return sessions
+
+
+def sample_nvenc(pid, expected):
+    return list(nvenc_sessions(pid, expected).values())
 
 
 def desktop(home):
@@ -396,6 +446,10 @@ class EncoderLog:
     def __init__(self, output):
         self.created = 0
         self.destroyed = 0
+        self.audio_created = 0
+        self.audio_destroyed = 0
+        self.outputs_created = 0
+        self.outputs_destroyed = 0
         self.stream_stopped = threading.Event()
         self.record_stopped = threading.Event()
         self.worker = threading.Thread(target=self.drain, args=(output,), daemon=True)
@@ -410,15 +464,31 @@ class EncoderLog:
             if b"encoder 'oms-v-" in line:
                 self.created += int(b"created" in line)
                 self.destroyed += int(b"destroyed" in line)
+            elif b"encoder 'oms-a-" in line:
+                self.audio_created += int(b"created" in line)
+                self.audio_destroyed += int(b"destroyed" in line)
+            elif b"output 'oms-output-" in line:
+                self.outputs_created += int(b"created" in line)
+                self.outputs_destroyed += int(b"destroyed" in line)
 
     def outputs_stopped(self, recording):
         return self.stream_stopped.is_set() and (not recording or self.record_stopped.is_set())
 
-    def check(self, expected):
+    def check(self, expected, *, outputs=None):
         self.worker.join(timeout=5)
-        if self.worker.is_alive() or self.created != expected or self.destroyed != expected:
+        video_ok = self.created == expected and self.destroyed == expected
+        audio_ok = self.audio_created == expected and self.audio_destroyed == expected
+        outputs_ok = self.outputs_created == self.outputs_destroyed and (
+            outputs is None or self.outputs_created == outputs
+        )
+        if self.worker.is_alive() or not (video_ok and audio_ok and outputs_ok):
+            expected_outputs = "balanced" if outputs is None else str(outputs)
             raise RuntimeError(
-                f"Encoder lifecycle mismatch: {self.created} created, {self.destroyed} destroyed"
+                "Encoder lifecycle mismatch: "
+                f"video {self.created} created/{self.destroyed} destroyed (expected {expected}), "
+                f"audio {self.audio_created} created/{self.audio_destroyed} destroyed (expected {expected}), "
+                f"outputs {self.outputs_created} created/{self.outputs_destroyed} destroyed (expected {expected_outputs})"
+                + (", drain thread still alive" if self.worker.is_alive() else "")
             )
 
 
@@ -435,7 +505,7 @@ def capture_samples(destination, receivers, recording):
         shutil.copyfile(closed, path)
         clips.append((path, rx.width, rx.track))
     if recording:
-        completed = sorted(recording.glob("*.mkv"))[-2]
+        completed = sorted(recording.folder.glob("*.mkv"))[-2]
         path = destination / "obs_recording.mkv"
         shutil.copyfile(completed, path)
         clips.append((path, 1280, 1))
@@ -460,9 +530,8 @@ def monitor(session, receivers, relay, recording, seconds, period, expected_nven
     session.with_joins = probe is not None
     session.generation = (session.last["epoch"], session.last["serial"])
     session.max_gap = 0
-    emit(
-        "live", generation=session.generation, seconds=seconds, nvenc=sample_nvenc(pid, expected_nvenc)
-    )
+    initial_sessions = nvenc_sessions(pid, expected_nvenc)
+    emit("live", generation=session.generation, seconds=seconds, nvenc=list(initial_sessions.values()))
     while True:
         now = time.monotonic()
         elapsed = now - started
@@ -486,13 +555,11 @@ def monitor(session, receivers, relay, recording, seconds, period, expected_nven
         if any((row["drops"] or 0) > 0 for row in snapshot["rows"]):
             raise RuntimeError("Unexpected loopback frame drops")
         if recording is not None:
-            rotated = prune_recordings(recording)
-            if rotated:
-                newest = max(recording.glob("*.mkv"))
-                if last_recording != newest:
-                    rotation_at = now
-                    last_recording = newest
-                    rotations += 1
+            newest = recording.poll()
+            if newest and last_recording != newest:
+                rotation_at = now
+                last_recording = newest
+                rotations += 1
             if now - rotation_at > 30:
                 raise RuntimeError("OBS recording failed to rotate")
         if elapsed >= windows.next_at:
@@ -521,7 +588,7 @@ def monitor(session, receivers, relay, recording, seconds, period, expected_nven
                     obs_median_change=windows.delta(),
                 )
                 next_report = now + period
-        if not first_clips and elapsed >= 10 and (recording is None or rotated):
+        if not first_clips and elapsed >= 10 and (recording is None or last_recording is not None):
             first_clips = capture_samples(session.home / "early", receivers, recording)
         if elapsed >= seconds:
             break
@@ -529,7 +596,10 @@ def monitor(session, receivers, relay, recording, seconds, period, expected_nven
     if not first_clips:
         raise RuntimeError("Missing initial media sample")
     late = capture_samples(session.home / "late", receivers, recording)
-    emit("end_live", nvenc=sample_nvenc(pid, expected_nvenc), obs_median_change=windows.delta())
+    final_sessions = nvenc_sessions(pid, expected_nvenc)
+    if final_sessions != initial_sessions:
+        raise RuntimeError("NVENC sessions changed during the endurance test")
+    emit("end_live", nvenc=list(final_sessions.values()), obs_median_change=windows.delta())
     windows.check()
     if probe:
         emit("joins_observed", **probe.finish())
@@ -585,6 +655,9 @@ def run(plugin, seconds, period, record, encrypted, reuse_main, join_interval=No
         recording = home / "recording" if record else None
         if record:
             configure_recording(home, profile, recording)
+            recording = RecordingAudit(
+                recording, stack.enter_context(ThreadPoolExecutor(max_workers=1))
+            )
         else:
             with (profile / "basic.ini").open("a") as out:
                 out.write(
@@ -714,7 +787,8 @@ def run(plugin, seconds, period, record, encrypted, reuse_main, join_interval=No
             for rx in receivers:
                 if rx.process.wait(timeout=8) != 0:
                     raise RuntimeError(f"{rx.name} receiver did not exit cleanly")
-            encoder_log.check(1 if reuse_main else 2)
+            expected_outputs = 3 + (probe.peer.published if probe else 0)
+            encoder_log.check(1 if reuse_main else 2, outputs=expected_outputs)
             if probe:
                 emit(
                     "probe_clips",
@@ -734,7 +808,12 @@ def run(plugin, seconds, period, record, encrypted, reuse_main, join_interval=No
                 snapshots=client.snapshots,
                 video_encoders=encoder_log.created,
                 destroyed=encoder_log.destroyed,
+                audio_encoders=encoder_log.audio_created,
+                audio_destroyed=encoder_log.audio_destroyed,
+                outputs=encoder_log.outputs_created,
+                outputs_destroyed=encoder_log.outputs_destroyed,
                 recording=record,
+                recordings_decoded=recording.finish() if recording else 0,
                 encrypted_srt=encrypted,
                 reuse_main=reuse_main,
                 tls_published=relay.published,
