@@ -86,32 +86,26 @@ impl Store for MemoryStore {
     }
 }
 
-fn make_secret(key: &str, password: &str) -> Secret {
-    Secret {
-        key: Zeroizing::new(key.to_owned()),
-        password: Zeroizing::new(password.to_owned()),
-    }
-}
+#[path = "../fixtures/credentials.rs"]
+mod synthetic;
 
 #[test]
 fn roundtrip_unicode_and_password_only_delete() {
     let store = MemoryStore::default();
-    let unicode = make_secret("스트림-키-αβγ", "비밀번호-日本語-Ω");
+    let mut unicode = synthetic::credentials(16, 16);
+    unicode.key.push_str("-스트림-αβγ");
+    unicode.password.push_str("-日本語-Ω");
     write(&store, REF_PRIMARY, BINDING_ALPHA, &unicode).expect("unicode write succeeds");
     assert!(matches!(
         read(&store, REF_PRIMARY, BINDING_ALPHA),
-        Ok(ref found) if found.key.as_str() == "스트림-키-αβγ" && found.password.as_str() == "비밀번호-日本語-Ω"
+        Ok(ref found) if found.key == unicode.key && found.password == unicode.password
     ));
-    write(
-        &store,
-        REF_SECONDARY,
-        BINDING_BETA,
-        &make_secret("", "srt-pass-日本語"),
-    )
-    .expect("password-only");
+    let mut passphrase_only = synthetic::credentials(0, 16);
+    passphrase_only.password.push_str("-日本語");
+    write(&store, REF_SECONDARY, BINDING_BETA, &passphrase_only).expect("password-only");
     assert!(matches!(
         read(&store, REF_SECONDARY, BINDING_BETA),
-        Ok(ref found) if found.key.is_empty() && found.password.as_str() == "srt-pass-日本語"
+        Ok(ref found) if found.key.is_empty() && found.password == passphrase_only.password
     ));
     delete(&store, REF_SECONDARY, BINDING_BETA).expect("delete succeeds");
     assert!(matches!(
@@ -124,7 +118,7 @@ fn roundtrip_unicode_and_password_only_delete() {
 fn missing_store_conflict_and_cross_profile_binding() {
     let missing = MemoryStore::default();
     missing.0.borrow_mut().forced_error = Some(VaultError::Unavailable);
-    let sample = make_secret("alpha-stream", "alpha-pass");
+    let sample = synthetic::credentials(18, 14);
     assert_eq!(
         write(&missing, REF_PRIMARY, BINDING_ALPHA, &sample),
         Err(VaultError::Unavailable)
@@ -144,7 +138,7 @@ fn missing_store_conflict_and_cross_profile_binding() {
             &store,
             REF_PRIMARY,
             BINDING_ALPHA,
-            &make_secret("other", "")
+            &synthetic::credentials(12, 0)
         ),
         Err(VaultError::AlreadyExists)
     );
@@ -158,14 +152,14 @@ fn missing_store_conflict_and_cross_profile_binding() {
     );
     assert!(matches!(
         read(&store, REF_PRIMARY, BINDING_ALPHA),
-        Ok(ref found) if found.key.as_str() == "alpha-stream" && found.password.as_str() == "alpha-pass"
+        Ok(ref found) if found.key == sample.key && found.password == sample.password
     ));
 }
 
 #[test]
 fn validation_oversized_and_malformed_records() {
     let store = MemoryStore::default();
-    let valid = make_secret("valid-key", "");
+    let valid = synthetic::credentials(17, 0);
     assert_eq!(
         write(&store, "ABCDEF", BINDING_ALPHA, &valid),
         Err(VaultError::InvalidReference)
@@ -174,12 +168,9 @@ fn validation_oversized_and_malformed_records() {
         write(&store, REF_PRIMARY, "", &valid),
         Err(VaultError::InvalidInput)
     );
-    for invalid in [
-        make_secret("", ""),
-        make_secret("a\0b", ""),
-        make_secret("a\nb", ""),
-        make_secret("a\x07b", ""),
-    ] {
+    for invalid_field in ["", "a\0b", "a\nb", "a\x07b"] {
+        let mut invalid = synthetic::credentials(0, 0);
+        invalid.key.push_str(invalid_field);
         assert_eq!(
             write(&store, REF_PRIMARY, BINDING_ALPHA, &invalid),
             Err(VaultError::InvalidInput)
@@ -190,7 +181,7 @@ fn validation_oversized_and_malformed_records() {
             &store,
             REF_PRIMARY,
             BINDING_ALPHA,
-            &make_secret(&"a".repeat(2600), "")
+            &synthetic::credentials(2600, 0)
         ),
         Err(VaultError::TooLarge)
     );
@@ -218,14 +209,17 @@ fn validation_oversized_and_malformed_records() {
 #[test]
 fn error_secrecy_and_failed_verification_preserves_replacement() {
     let store = MemoryStore::default();
-    let replacement = make_secret("secret-token-99", "secret-pass-42");
+    let replacement = synthetic::credentials(20, 18);
     assert_eq!(format!("{replacement:?}"), "[REDACTED]");
     write(&store, REF_SECONDARY, BINDING_BETA, &replacement).expect("replacement write");
     let error = read(&store, REF_SECONDARY, BINDING_ALPHA).expect_err("binding mismatch");
     let rendered = format!("{error:?} {error}");
-    assert!(!rendered.contains("secret-token-99") && !rendered.contains("secret-pass-42"));
+    assert!(
+        !rendered.contains(replacement.key.as_str())
+            && !rendered.contains(replacement.password.as_str())
+    );
     store.0.borrow_mut().replace_on_put = store.raw_bytes(REF_SECONDARY);
-    let candidate = make_secret("candidate-key", "candidate-pass");
+    let candidate = synthetic::credentials(14, 13);
     assert_eq!(
         write(&store, REF_PRIMARY, BINDING_ALPHA, &candidate),
         Err(VaultError::VerificationFailed)
@@ -242,7 +236,7 @@ fn error_secrecy_and_failed_verification_preserves_replacement() {
 #[test]
 fn transient_readback_failure_cleans_only_the_new_reference() {
     let store = MemoryStore::default();
-    let secret = make_secret("previous", "");
+    let secret = synthetic::credentials(18, 0);
     write(&store, REF_PRIMARY, BINDING_ALPHA, &secret).expect("seed");
     store.0.borrow_mut().failed_reads_after_put = 1;
     assert_eq!(
@@ -250,21 +244,27 @@ fn transient_readback_failure_cleans_only_the_new_reference() {
             &store,
             REF_SECONDARY,
             BINDING_ALPHA,
-            &make_secret("next", "")
+            &synthetic::credentials(15, 0)
         ),
         Err(VaultError::VerificationFailed)
     );
     assert!(store.raw_bytes(REF_SECONDARY).is_none());
     assert!(matches!(
-        read(&store, REF_PRIMARY, BINDING_ALPHA), Ok(found) if found.key.as_str() == "previous"
+        read(&store, REF_PRIMARY, BINDING_ALPHA), Ok(found) if found.key == secret.key
     ));
 }
 
 #[test]
 fn accepts_exact_record_limit_and_rejects_malformed_bytes() {
     let store = MemoryStore::default();
-    let key = "x".repeat(MAX_RECORD_BYTES - HEADER_LEN);
-    write(&store, REF_PRIMARY, BINDING_ALPHA, &make_secret(&key, "")).expect("exact size");
+    let capacity = MAX_RECORD_BYTES - HEADER_LEN;
+    write(
+        &store,
+        REF_PRIMARY,
+        BINDING_ALPHA,
+        &synthetic::credentials(capacity, 0),
+    )
+    .expect("exact size");
     let record = store.raw_bytes(REF_PRIMARY).expect("exact size stored");
     assert_eq!(record.len(), MAX_RECORD_BYTES);
     assert_eq!(
@@ -272,7 +272,7 @@ fn accepts_exact_record_limit_and_rejects_malformed_bytes() {
             &store,
             REF_SECONDARY,
             BINDING_ALPHA,
-            &make_secret(&key, "x")
+            &synthetic::credentials(capacity, 1)
         ),
         Err(VaultError::TooLarge)
     );
@@ -307,7 +307,7 @@ fn rollback_failure_must_reach_the_caller() {
             &store,
             REF_PRIMARY,
             BINDING_ALPHA,
-            &make_secret("example", "")
+            &synthetic::credentials(15, 0)
         ),
         Err(VaultError::AccessDenied)
     );
@@ -318,10 +318,7 @@ fn rollback_failure_must_reach_the_caller() {
 fn invalid_requests_fail_before_opening_a_keychain() {
     let store = MemoryStore::default();
     store.0.borrow_mut().forced_error = Some(VaultError::Unavailable);
-    let secret = Secret {
-        key: Zeroizing::new("test-key".into()),
-        password: Zeroizing::new("test-password".into()),
-    };
+    let secret = synthetic::credentials(16, 16);
     assert_eq!(format!("{secret:?}"), "[REDACTED]");
     for reference in [
         "",
@@ -352,7 +349,7 @@ fn a_double_readback_outage_keeps_the_candidate_eligible_for_cleanup() {
         &store,
         REF_PRIMARY,
         BINDING_ALPHA,
-        &make_secret("candidate", ""),
+        &synthetic::credentials(17, 0),
     );
     assert_eq!(error, Err(VaultError::Unavailable));
     assert!(store.raw_bytes(REF_PRIMARY).is_some());
@@ -364,7 +361,7 @@ fn a_double_readback_outage_keeps_the_candidate_eligible_for_cleanup() {
 fn a_replacement_at_the_same_keychain_address_survives_failed_verification() {
     for failed_reads in [0, 1] {
         let store = MemoryStore::default();
-        let replacement = make_secret("replacement", "");
+        let replacement = synthetic::credentials(21, 0);
         let bytes = encode_record(REF_PRIMARY, BINDING_ALPHA, &replacement).expect("encode");
         store.0.borrow_mut().replace_on_put = Some(bytes.to_vec());
         store.0.borrow_mut().failed_reads_after_put = failed_reads;
@@ -373,7 +370,7 @@ fn a_replacement_at_the_same_keychain_address_survives_failed_verification() {
                 &store,
                 REF_PRIMARY,
                 BINDING_ALPHA,
-                &make_secret("candidate", "")
+                &synthetic::credentials(17, 0)
             ),
             Err(VaultError::VerificationFailed)
         );
@@ -381,5 +378,22 @@ fn a_replacement_at_the_same_keychain_address_survives_failed_verification() {
         assert!(matches!(read(&store, REF_PRIMARY, BINDING_ALPHA),
             Ok(value) if value.key.as_str() == replacement.key.as_str()
         ));
+    }
+}
+
+#[test]
+fn generated_test_values_preserve_byte_boundaries_and_empty_fields() {
+    for (key_len, pass_len) in [(0, 0), (16, 0), (0, 10), (513, 79), (MAX_RECORD_BYTES, 1)] {
+        let value = synthetic::credentials(key_len, pass_len);
+        assert_eq!(value.key.len(), key_len);
+        assert_eq!(value.password.len(), pass_len);
+        assert!(
+            value
+                .key
+                .bytes()
+                .chain(value.password.bytes())
+                .all(|byte| byte.is_ascii_alphanumeric())
+        );
+        assert_eq!(format!("{value:?}"), "[REDACTED]");
     }
 }

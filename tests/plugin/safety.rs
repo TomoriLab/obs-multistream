@@ -4,12 +4,8 @@ use obs_multistream_destinations::{Protocol, Target};
 use obs_multistream_plugin::application::{Approval, Rate, valid_secret};
 use std::time::Duration;
 
-fn secret(key: &str, password: &str) -> Secret {
-    Secret {
-        key: key.to_owned().into(),
-        password: password.to_owned().into(),
-    }
-}
+#[path = "../fixtures/credentials.rs"]
+mod synthetic;
 
 #[test]
 fn late_approvals_do_not_cross_global_stop_profile_or_config_boundaries() {
@@ -41,13 +37,17 @@ fn first_sample_counter_rollover_and_same_timestamp_have_no_rate() {
 #[test]
 fn no_raw_or_encoded_control_characters_in_rtmp_keys() {
     let rt = Target::default();
-    assert!(valid_secret(&rt, &secret("demo-key?token=dummy", "")));
+    let mut playpath = synthetic::credentials(20, 0);
+    playpath.key.push_str("?token=demo");
+    assert!(valid_secret(&rt, &playpath));
     for key in [
         "", " key", "x\r\ny", "key%0A", "key%00", "key%ff%", "key%", "k\0", "a%20b ",
     ] {
-        assert!(!valid_secret(&rt, &secret(key, "")));
+        let mut invalid = synthetic::credentials(0, 0);
+        invalid.key.push_str(key);
+        assert!(!valid_secret(&rt, &invalid));
     }
-    assert!(!valid_secret(&rt, &secret("test", "unexpected")));
+    assert!(!valid_secret(&rt, &synthetic::credentials(16, 12)));
 }
 
 #[test]
@@ -56,18 +56,23 @@ fn srt_passphrase_cannot_be_empty_or_silently_ignored() {
         protocol: Protocol::Srt,
         ..Target::default()
     };
-    assert!(!valid_secret(&srt, &secret("", "")));
-    assert!(!valid_secret(&srt, &secret("", "short")));
-    assert!(valid_secret(
-        &srt,
-        &secret("#!::r=example,m=publish", "abcdefghij")
-    ));
-    assert!(valid_secret(&srt, &secret("", "abcdefghij")));
-    assert!(!valid_secret(&srt, &secret(&"x".repeat(513), "abcdefghij")));
-    assert!(!valid_secret(&srt, &secret("", "abcdefghij\n")));
+    for length in [0, 5, 9, 80] {
+        assert!(!valid_secret(&srt, &synthetic::credentials(0, length)));
+    }
+    let mut routed = synthetic::credentials(0, 10);
+    routed.key.push_str("#!::r=example,m=publish");
+    assert!(valid_secret(&srt, &routed));
+    for length in [10, 79] {
+        assert!(valid_secret(&srt, &synthetic::credentials(0, length)));
+    }
+    assert!(valid_secret(&srt, &synthetic::credentials(512, 10)));
+    assert!(!valid_secret(&srt, &synthetic::credentials(513, 10)));
+    let mut control = synthetic::credentials(0, 10);
+    control.password.push('\n');
+    assert!(!valid_secret(&srt, &control));
     srt.srt_encrypted = false;
-    assert!(valid_secret(&srt, &secret("", "")));
-    assert!(!valid_secret(&srt, &secret("", "abcdefghij")));
+    assert!(valid_secret(&srt, &synthetic::credentials(0, 0)));
+    assert!(!valid_secret(&srt, &synthetic::credentials(0, 10)));
 }
 
 #[test]

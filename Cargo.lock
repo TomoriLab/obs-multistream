@@ -3596,6 +3596,7 @@ name = "obs-multistream-credentials"
 version = "0.1.0"
 dependencies = [
  "core-foundation",
+ "getrandom 0.4.4",
  "keyring-core",
  "secret-service",
  "security-framework",

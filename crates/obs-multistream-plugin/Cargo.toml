@@ -30,6 +30,9 @@ serde_json = { version = "1", optional = true }
 zeroize = { version = "1", optional = true }
 getrandom = { version = "0.4", optional = true }
 
+[dev-dependencies]
+getrandom = "0.4"
+
 # Only the native module can opt in to checked foreign calls.
 [lints.rust]
 unsafe_code = "deny"

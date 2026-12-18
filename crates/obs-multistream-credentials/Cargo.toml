@@ -25,6 +25,9 @@ security-framework = { version = "3.7", default-features = false }
 keyring-core = "1.1"
 windows-native-keyring-store = { version = "1.1", default-features = false }
 
+[dev-dependencies]
+getrandom = "0.4"
+
 [[test]]
 name = "linux_store"
 path = "../../tests/credentials/linux_store.rs"
