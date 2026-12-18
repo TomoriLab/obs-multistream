@@ -39,6 +39,11 @@ fn peer_with_notice(
             assert!(Instant::now() < cutoff, "client did not connect");
             thread::sleep(Duration::from_millis(4));
         };
+        // Some platforms inherit the listener's nonblocking flag on accept. The peer below
+        // uses blocking reads and writes with deadlines, including for fragmented handshakes.
+        socket
+            .set_nonblocking(false)
+            .expect("blocking protocol peer");
         socket
             .set_read_timeout(Some(TIMEOUT))
             .expect("read timeout");

@@ -541,7 +541,9 @@ fn documented_config_is_accepted_by_the_same_strict_decoder() {
         include_str!("../../docs/en/settings.md"),
         include_str!("../../docs/ko/settings.ko.md"),
     ] {
-        let sample = manual
+        // Git can check out the Markdown examples with CRLF line endings on Windows.
+        let normalized = manual.replace("\r\n", "\n");
+        let sample = normalized
             .split_once("```json\n")
             .and_then(|(_, part)| part.split_once("\n```"))
             .map(|(json, _)| json)
