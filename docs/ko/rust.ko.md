@@ -30,4 +30,4 @@ cargo clippy --workspace --locked --all-targets --features native -- -D warnings
 cargo test --workspace --locked --features native
 ```
 
-버전을 올릴 때는 툴체인, 워크스페이스, 메타데이터 검사, 두 GitHub Actions 워크플로와 이 문서를 한 변경에서 갱신한다. `Cargo.lock`의 별도 변경은 직접 의존성과 전이 의존성의 차이를 확인한다. 릴리스 전에는 [호스트별 빌드](build.ko.md)와 [의존성 검토](security.ko.md)를 반복한다.
+버전을 올릴 때는 툴체인, 워크스페이스, 메타데이터 검사, [도메인](../../.github/workflows/tests.yml)·[네이티브](../../.github/workflows/native.yml)·[CodeQL](../../.github/workflows/codeql.yml) 워크플로와 이 문서를 한 변경에서 갱신한다. `Cargo.lock`의 별도 변경은 직접 의존성과 전이 의존성의 차이를 확인한다. 릴리스 전에는 [호스트별 빌드](build.ko.md)와 [의존성 검토](security.ko.md)를 반복한다.

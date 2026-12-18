@@ -30,4 +30,4 @@ cargo clippy --workspace --locked --all-targets --features native -- -D warnings
 cargo test --workspace --locked --features native
 ```
 
-When upgrading the Rust version, update the toolchain, workspace, metadata checks, both GitHub Actions workflows, and this document in a single change. For separate `Cargo.lock` updates, verify the difference between direct and transitive dependencies. Repeat [host-specific builds](build.md) and [dependency review](security.md) before release.
+When upgrading the Rust version, update the toolchain, workspace, metadata checks, the [domain](../../.github/workflows/tests.yml), [native](../../.github/workflows/native.yml) and [CodeQL](../../.github/workflows/codeql.yml) workflows, and this document in a single change. For separate `Cargo.lock` updates, verify the difference between direct and transitive dependencies. Repeat [host-specific builds](build.md) and [dependency review](security.md) before release.

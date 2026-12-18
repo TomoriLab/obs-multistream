@@ -4,15 +4,15 @@ English · [한국어](../ko/verification.ko.md)
 
 [Build instructions](build.md) · [Reliability criteria](reliability.md) · [Hardware encoding](encoding.md) · [Security review](security.md)
 
-Tests ran on December 18, 2026, Korea Standard Time. Network tests used a private loopback network, temporary OBS profiles, test certificates and synthetic keys. They do not measure platform account approval, viewer playback quality or public network conditions.
+Tests ran on December 18–19, 2026, Korea Standard Time. Network tests used a private loopback network, temporary OBS profiles, test certificates and synthetic keys. They do not measure platform account approval, viewer playback quality or public network conditions.
 
 ## Coverage
 
 | Platform | Verified locally or on GitHub Actions | Still to verify |
 | --- | --- | --- |
 | Linux x86_64 | Release build on Ubuntu 26.04 with the OBS 33.0.3 SDK and Qt 6.10.2. Module loading, reception and decoding on Debian forky/sid with OBS 33.0.3, Qt 6.11.2 and FFmpeg 9.1. | Production accounts, complex game scenes, sustained WAN streaming, multi-GPU setups and physical VAAPI devices |
-| Windows x64 MSVC | Native debug build, GPUI settings tests, staged DLL, exported symbols and OBS 33 ABI | Running OBS on Windows, Credential Manager access, D3D11 rendering, NVENC, QSV, AMF and signing |
-| macOS on Apple Silicon | Native debug build with the Metal toolchain, settings tests, arm64 checks on both binaries, Info.plist validation, module loading and OBS 33 ABI | Running OBS on Apple Silicon, Keychain access, Metal rendering, VideoToolbox, signing and notarization |
+| Windows x64 MSVC | Native debug and release builds, GPUI settings tests, staged DLL, exported symbols and OBS 33 ABI | Running OBS on Windows, Credential Manager access, D3D11 rendering, NVENC, QSV, AMF and signing |
+| macOS on Apple Silicon | Native debug and release builds with the Metal toolchain, settings tests, arm64 checks on both binaries, Info.plist validation, module loading and OBS 33 ABI | Running OBS on Apple Silicon, Keychain access, Metal rendering, VideoToolbox, signing and notarization |
 
 The Linux machine has an Intel Core i9-14900K with 32 logical CPUs and a GeForce RTX 5080 with driver 620.85.02. OBS rendered synthetic scenes with Mesa software rendering on a virtual display and encoded H.264 on the physical NVENC device. CPU usage may differ from a desktop with GPU compositing.
 
@@ -21,18 +21,24 @@ The Linux machine has an Intel Core i9-14900K with 32 logical CPUs and a GeForce
 | `obs-multistream.so` | `9d705b1d40169edd2694cc79a8d388d864136b5ded176f5b978856cd23b1a04b` |
 | `obs-multistream-settings` | `7234cc77c7120588f6d630f8d0089529ae5e3fffbf81bbe83164b40e3cc7d9f6` |
 
+### Offline rebuilds
+
+A clean Ubuntu 26.04 build from the [d220012 source tree](https://github.com/TomoriLab/obs-multistream/tree/d22001206534c4e2e089f3188441abd75e691d8b) with the locked dependencies and networking disabled reproduced the Linux module byte for byte. The GPUI executable had the same ELF `.text` section but a different hash. Its dependency path through `zed-xim` uses [aHash compile-time randomness](https://github.com/tkaitchuck/aHash/blob/36f6c8a5ddea73ddbb1b9a5db770211c171b0739/src/random_state.rs#L86-L103).
+
+Two further clean builds with the same disposable [`CONST_RANDOM_SEED`](https://github.com/tkaitchuck/constrandom/blob/b6876593f065c19478dd0a5da214c8d249b2755f/README.md#L19-L23) produced identical packages. The project does not set a fixed seed. The hashes above identify the original tested files. A fresh default build of the settings executable can have a different hash.
+
 ### Native builds on GitHub Actions
 
-[Native builds](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023443) compiled the OBS plugin and the GPUI application for all three targets at [d220012](https://github.com/TomoriLab/obs-multistream/commit/d22001206534c4e2e089f3188441abd75e691d8b). Each runner staged its own debug package and ran the [ABI check](../../tests/obs/load.py). The check opens the binary, reads the plugin name and API version and resolves the required symbols. Only the Linux integration tests launched a full OBS instance. The Windows and macOS runners did not invoke `obs_module_load`.
+[Native builds](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776557) compiled the OBS plugin and the GPUI application for all three targets at [b94ae9f](https://github.com/TomoriLab/obs-multistream/commit/b94ae9ffe91c5883f3b62cd66473bfdc122009c8). Each runner staged separate debug and release packages and ran the [ABI check](../../tests/obs/load.py) on both. The check opens the binary, reads the plugin name and API version and resolves the required symbols. Only the Linux integration tests launched a full OBS instance. The Windows and macOS runners did not invoke `obs_module_load`.
 
 ## Automated tests
 
 - Rust 1.100.1 passed `cargo fmt-check`, `cargo lint` and Clippy across all native targets. The default debug and release runs passed 272 tests each. Native debug and release runs passed 308 each. The same cases run in multiple configurations.
 - Three tests require an external test environment, with two more when building native features. Separate runs covered [RTMP and TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), the [settings window and parent process](../../tests/settings/launch.rs) and [GPUI input and saves](../../tests/settings/native_ipc.rs).
 - Native tests exercised the Qt dock, name resolution, CUDA and VAAPI device enumeration and [encoder callback lifetime](../../tests/obs/test-capture.sh). Callback tests ran under AddressSanitizer and UndefinedBehaviorSanitizer. Linux credential tests used a private D-Bus session and GNOME Keyring.
-- Python discovery covered 23 packaging, SDK, Git ignore, workflow and documentation tests, plus 109 tests for the OBS harness. [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
+- Python discovery covered 24 packaging, SDK, Git ignore, workflow and documentation tests, plus 122 tests for the OBS harness. [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
 - Catalog checks covered 478 messages per language across 72 PO files. In English, Korean and Japanese, the settings window retained the selected GPU after save, forced termination, restart and a clean exit from OBS.
-- [Rust domain tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023319) passed on Linux, Windows and Apple Silicon. The macOS job ran on the second attempt after the first request timed out waiting for an available runner. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023395) reported zero findings in its four categories. `actionlint` checked all four workflows. [Dependency Review](security.md#dependency-review) runs only on pull requests, so the push did not exercise it.
+- [Rust domain tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776486) passed on Linux, Windows and Apple Silicon. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776522) reported zero findings in its four categories. `actionlint` checked all four workflows. [Dependency Review](security.md#dependency-review) runs only on pull requests, so the push did not exercise it.
 
 The [FLV clock test](../../tests/encoding/flv.rs) and [RTMP peer test](../../tests/rtmp/protocol.rs) inject timestamps at the extended 24-bit field threshold, at eight hours and across the 32-bit wrap. The peer reassembles multi-chunk video and checks the timestamps in the resulting FLV tags. The endurance test below measures actual elapsed time separately.
 
@@ -69,6 +75,12 @@ One CI.ME 4K Balanced trial ended with a broken pipe on the TLS test relay after
 - The [start/stop test](../../tests/obs/cycles.py) completed 100 RTMP and SRT cycles. The longest drain was 0.417 s. The test confirmed that the default Cancel button retained the synthetic credential and explicit removal cleared it. All output and encoder creation counts matched their destruction counts. Open file descriptors remained at 63. OBS RSS increased by 13.1 MiB between cycles 10 and 100. RSS includes the host, drivers and allocators, so matched handle counts alone cannot rule out memory growth.
 - A [late-join probe](../../tests/obs/joins.py) joined an existing RTMP stream, forced a connection reset, waited for a new publication and used the individual Stop button in the OBS dock. A 205-second trial with main encoder reuse, encrypted SRT and recording completed four cycles and eight publications. The longest time from clicking Stop in the dock to idle was 0.391 s. The three protected destinations stayed live. The single additional video encoder was released at shutdown.
 
+### Hardware encoder refusal
+
+The [NVENC rejection test](../../tests/obs/hardware.py) started the OBS main stream and one independent 720p30 destination. The next destination requested 128×72 H.264, below the supported minimum on this RTX 5080. The driver returned `NV_ENC_ERR_INVALID_PARAM` during encoder initialization. This tested a device rejection separately from the configured session and bandwidth limits.
+
+In three runs, the rejected destination opened no TCP connection and did not retry or fall back to software. The two existing NVENC session IDs stayed the same. The independent receiver's largest video DTS gap was 34 ms in all three runs. After correcting the resolution to 1280×720 and explicitly starting the destination, it shared the active plugin encoder. Each receiver accepted a single publication. A follow-up run also left the corrected destination idle for 2.5 seconds before the explicit start. No TCP connection or start attempt occurred during that interval. The test did not exhaust the physical session limit.
+
 ### Credential checks during reconnect
 
 In the [retry test](../../tests/obs/keychain.py), two RTMP destinations shared one video encoder. One used a saved key in a temporary GNOME Keyring and the other used a session key. The test reset the first connection and waited for the plugin to enter the retry state.
@@ -98,6 +110,46 @@ Two runs before the clock fix also exceeded the 50 ms A/V target. Both the main 
 | 1 | 8 | 13 | 13 | 7 |
 | 2 | 9 | 4 | 4 | 9 |
 | 3 | 13 | 18 | 18 | 13 |
+
+## Eight-hour streaming and recording tests
+
+The current harness compares one `nvidia-smi encodersessions` report with a separate session count for each GPU. If another process starts or stops an encoder between queries, the totals can disagree. Treat that sample as inconclusive and rerun the test with other GPU sessions held steady. A mismatch alone does not prove an encoder leak.
+
+Two [endurance tests](../../tests/obs/endurance.py) used the same Linux module and physical GPU. They overlapped in time but ran in separate OBS processes on isolated loopback networks. The first reused the main encoder. The second shared a separate encoder between the two linked destinations and used stricter recording and cleanup checks. Both runs kept the main 720p30 stream, linked RTMP and RTMPS outputs, an independent encrypted 360p30 SRT output and split MKV recording active for eight hours.
+
+Every 15 minutes a fourth destination joined mid-stream. A test relay reset that TCP connection. After the retry delivered at least 1,600,000 bytes on the new connection, including protocol overhead, the test clicked Stop in that dock row. Both runs completed 32 cycles and 64 publications on that destination. The other receivers continued to receive media. Stopping the main stream stopped both linked destinations. SRT remained active until Stop All. OBS and all receivers exited cleanly.
+
+| Observation | Reuse OBS main encoder | Share a separate plugin encoder |
+| --- | ---: | ---: |
+| NVENC sessions per OBS process at start and end, including the main stream | 2 | 3 |
+| Longest time from reset request to 1.6 MB received on retry | 7.014 s | 7.260 s |
+| Longest individual dock stop to idle | 359 ms | 359 ms |
+| OBS RSS median change after warm-up | +2.27 MiB | +3.54 MiB |
+| Change in median file descriptor and thread counts | 0 / 0 | 0 / 0 |
+| MKV file rotations observed | 2,618 | 2,618 |
+| Largest media clock lag across receivers | 327 ms | 203 ms |
+
+Both RSS changes were below the [32 MiB limit](reliability.md#release-tests) when comparing the first 30 minutes after a 10-minute warm-up with the final 30 minutes. Media clock lag measures how far progress fell behind elapsed time relative to the first report from each receiver. It does not measure viewer latency. RTMP and RTMPS reported zero drops. SRT did not supply a drop counter. All four receivers advanced their frame counts and media clocks between consecutive reports in each set of 481 samples.
+
+Both runs sampled the beginning and end of each continuous stream and the first and last join cycles. The first decoded up to three seconds per retained clip, including the recording samples, and verified the release of one plugin video encoder. The second decoded the complete retained clips and [all 2,619 local recording files](../../tests/obs/test_recordings.py). The plugin created and destroyed 67 outputs, two video encoders and two audio encoders in that run. Neither run stored the full eight hours of network traffic.
+
+## Cost of sharing an encoder
+
+With one additional RTMP output running, adding a second matching destination increased median OBS RSS by **0.78 MiB** and required **no additional NVENC session**. Changing only the second output's keyframe interval from one second to two forced a separate encoder. Sharing saved one session, 161.55 MiB of OBS RSS and 290 MB of GPU frame buffer memory compared with separate encoders.
+
+The [benchmark](../../tests/obs/benchmark.py) started after both endurance tests finished. Each of the 15 runs used a fresh OBS process, a synthetic 720p30 scene, local RTMP receivers, H.264 at 3,000 kbps and AAC at 128 kbps. Recording was off and the settings window was closed. Each run warmed up for 10 minutes before a 15-minute measurement. The second of three rounds reversed the order of the five configurations.
+
+| Configuration including OBS main | CPU median | CPU mean | CPU p95 | RSS (MiB) | NVENC sessions | GPU frame buffer (MB) | Encoder use |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Main only, plugin absent | 148.885% | 148.657% | 150.904% | 752.83 | 1 | 320 | 2% |
+| Plugin loaded, idle | 147.914% | 148.446% | 150.903% | 755.31 | 1 | 320 | 1% |
+| One extra output | 150.890% | 150.667% | 152.896% | 919.03 | 2 | 609 | 2% |
+| Two extra outputs, shared | 150.899% | 151.190% | 153.865% | 919.81 | 2 | 609 | 3% |
+| Two extra outputs, separate | 151.899% | 152.362% | 154.882% | 1,081.36 | 3 | 899 | 3% |
+
+Each cell is the median of three run summaries. CPU percentages cover the OBS process, including software compositing, with one logical CPU equal to 100%. The mean uses process CPU time over the full measurement interval. The table summarizes 13,485 CPU intervals and 465 GPU samples for the tested process. Frame buffer memory uses the driver's reported MB units.
+
+The [CPU and RSS targets](reliability.md#resource-savings-evaluation) were met. Idle RSS rose by 2.48 MiB. The median CPU differences of −0.971 percentage points at idle and +0.009 points for the second matching destination are small relative to run-to-run variation. The idle result does not establish a speedup. All 30 receiver clips decoded. This benchmark did not instrument raw frame copies or measure every dropped frame.
 
 ## Reproduction
 
@@ -130,6 +182,7 @@ for scenario in gpu limits audio encrypted cancel bad-cert handoff shared-all sh
     tests/obs/run.sh loopback "$plugin" --scenario "$scenario" || exit 1
 done
 tests/obs/run.sh pressure "$plugin"
+tests/obs/run.sh hardware "$plugin"
 tests/obs/run.sh srt-stop "$plugin"
 tests/obs/run.sh cancel-cycles "$plugin" --count 100
 tests/obs/run.sh cycles "$plugin" --count 100
@@ -137,5 +190,7 @@ for scenario in lock profile exit; do
     tests/obs/run.sh keychain "$plugin" --scenario "$scenario" || exit 1
 done
 tests/obs/run.sh isolation "$plugin" --seconds 300 --blackout 60 --markers
-tests/obs/run.sh endurance "$plugin" --seconds 205 --report-every 15 --record --srt-encrypted --reuse-main --join-interval 45
+tests/obs/run.sh endurance "$plugin" --seconds 28800 --record --srt-encrypted --reuse-main --join-interval 900
+tests/obs/run.sh endurance "$plugin" --seconds 28800 --record --srt-encrypted --join-interval 900
+tests/obs/run.sh benchmark "$plugin" --warmup 600 --seconds 900 --rounds 3
 ```

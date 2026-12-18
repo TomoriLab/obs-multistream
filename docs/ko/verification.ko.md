@@ -4,15 +4,15 @@
 
 [재현 환경](build.ko.md) · [안정성 기준](reliability.ko.md) · [인코더 선택](encoding.ko.md) · [보안 검토](security.ko.md)
 
-검증일은 2026년 12월 18일 한국 시각이다. 네트워크 시험은 외부 IP 경로를 차단하고 임시 OBS 프로필, 테스트 전용 인증서와 가짜 키를 사용했다. 실제 플랫폼의 계정 승인, 시청 품질과 외부 회선 상태는 측정하지 않았다.
+한국 시각으로 2026년 12월 18일부터 19일까지 시험했다. 네트워크 시험은 외부 IP 경로를 차단하고 임시 OBS 프로필, 테스트 전용 인증서와 가짜 키를 사용했다. 실제 플랫폼의 계정 승인, 시청 품질과 외부 회선 상태는 측정하지 않았다.
 
 ## 대상과 범위
 
 | 대상 | 확인한 범위 | 남은 확인 |
 | --- | --- | --- |
 | Linux x86_64 | Ubuntu 26.04, OBS 33.0.3 SDK와 Qt 6.10.2로 릴리스 빌드. Debian forky/sid의 OBS 33.0.3, Qt 6.11.2와 FFmpeg 9.1로 로드·수신·디코딩 | 실서비스 계정, 실제 게임과 복합 장면, 장시간 외부 회선, 여러 GPU와 VAAPI 실기 |
-| Windows x64 MSVC | 네이티브 디버그 빌드, GPUI 설정 시험, 패키지의 DLL 로드와 내보낸 기호, OBS 33 ABI 확인 | 실제 OBS 실행, Credential Manager 접근, D3D11 렌더링, NVENC·QSV·AMF, 서명 |
-| macOS Apple Silicon | Metal 도구로 네이티브 디버그 빌드, 설정 시험, 실행 파일 두 개의 arm64 아키텍처와 Info.plist 확인, 모듈 로드와 OBS 33 ABI 검사 | 실제 OBS 실행, Keychain 접근, Metal 렌더링, VideoToolbox, 서명과 공증 |
+| Windows x64 MSVC | 네이티브 디버그·릴리스 빌드, GPUI 설정 시험, 패키지의 DLL 로드와 내보낸 기호, OBS 33 ABI 확인 | 실제 OBS 실행, Credential Manager 접근, D3D11 렌더링, NVENC·QSV·AMF, 서명 |
+| macOS Apple Silicon | Metal 도구로 네이티브 디버그·릴리스 빌드, 설정 시험, 실행 파일 두 개의 arm64 아키텍처와 Info.plist 확인, 모듈 로드와 OBS 33 ABI 검사 | 실제 OBS 실행, Keychain 접근, Metal 렌더링, VideoToolbox, 서명과 공증 |
 
 Linux 장비는 Core i9-14900K, 논리 CPU 32개, GeForce RTX 5080과 드라이버 620.85.02다. 가상 디스플레이에서 장면은 Mesa 소프트웨어 렌더러로 처리하고 H.264는 실제 NVENC로 인코딩했다. 데스크톱에서 GPU로 장면까지 합성할 때와 CPU 사용률이 달라질 수 있다.
 
@@ -21,18 +21,24 @@ Linux 장비는 Core i9-14900K, 논리 CPU 32개, GeForce RTX 5080과 드라이�
 | `obs-multistream.so` | `9d705b1d40169edd2694cc79a8d388d864136b5ded176f5b978856cd23b1a04b` |
 | `obs-multistream-settings` | `7234cc77c7120588f6d630f8d0089529ae5e3fffbf81bbe83164b40e3cc7d9f6` |
 
+### 오프라인 재빌드
+
+Ubuntu 26.04에서 네트워크를 차단하고 [d220012 소스](https://github.com/TomoriLab/obs-multistream/tree/d22001206534c4e2e089f3188441abd75e691d8b)와 잠금 파일의 의존성으로 처음부터 빌드했다. Linux 모듈은 원본과 바이트 단위로 일치했다. GPUI 설정 앱은 ELF의 실행 코드 영역인 `.text`가 같았지만 파일 해시는 달랐다. 설정 앱이 `zed-xim`을 통해 사용하는 [aHash가 컴파일 중에 난수를 생성한다](https://github.com/tkaitchuck/aHash/blob/36f6c8a5ddea73ddbb1b9a5db770211c171b0739/src/random_state.rs#L86-L103).
+
+별도 빌드 두 번에만 [`CONST_RANDOM_SEED`](https://github.com/tkaitchuck/constrandom/blob/b6876593f065c19478dd0a5da214c8d249b2755f/README.md#L19-L23)에 같은 임시 값을 넣었을 때 두 패키지가 일치했다. 프로젝트는 시드를 고정하지 않는다. 위 해시는 시험에 사용한 원본 파일의 값이다. 기본 설정으로 다시 빌드하면 설정 앱의 해시가 달라질 수 있다.
+
 ### GitHub Actions 네이티브 빌드
 
-[네이티브 빌드](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023443)에서 [d220012](https://github.com/TomoriLab/obs-multistream/commit/d22001206534c4e2e089f3188441abd75e691d8b)의 OBS 플러그인과 GPUI 설정 앱을 세 운영체제에서 각각 컴파일했다. 각 러너에서 디버그 패키지를 구성한 뒤 [ABI 검사](../../tests/obs/load.py)로 모듈을 열어 플러그인 이름과 API 버전을 읽고 필수 기호를 확인했다. OBS를 직접 실행한 통합 시험은 Linux에서 진행했다. Windows와 macOS 러너에서는 `obs_module_load`를 호출하지 않았다.
+[네이티브 빌드](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776557)에서 [b94ae9f](https://github.com/TomoriLab/obs-multistream/commit/b94ae9ffe91c5883f3b62cd66473bfdc122009c8)의 OBS 플러그인과 GPUI 설정 앱을 세 운영체제에서 각각 컴파일했다. 각 러너에서 디버그와 릴리스 패키지를 따로 구성했다. [ABI 검사](../../tests/obs/load.py)로 두 패키지의 모듈을 각각 열어 플러그인 이름과 API 버전을 읽고 필수 기호를 확인했다. OBS를 직접 실행한 통합 시험은 Linux에서 진행했다. Windows와 macOS 러너에서는 `obs_module_load`를 호출하지 않았다.
 
 ## 자동화 시험
 
 - Rust 1.100.1에서 `cargo fmt-check`, `cargo lint`와 네이티브 전체 대상 Clippy가 통과했다. `cargo test-all`과 `cargo test-release`는 각각 272개, 네이티브 디버그와 릴리스는 각각 308개를 통과했다. 같은 시험을 빌드별로 반복한 수치다.
 - 환경 의존 시험은 기본 3개와 네이티브 추가 2개로 나눴다. [RTMP·TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), [설정 창과 부모 프로세스](../../tests/settings/launch.rs), [GPUI 입력과 저장](../../tests/settings/native_ipc.rs)을 각각 격리해서 실행했다.
 - Qt 도크, 이름 조회, CUDA와 VAAPI 장치 열거, [인코딩 콜백 수명](../../tests/obs/test-capture.sh)을 확인했다. 콜백은 AddressSanitizer와 UndefinedBehaviorSanitizer를 켜고 실행했다. Linux 자격 증명 시험은 임시 D-Bus와 GNOME Keyring을 사용한다.
-- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 23개와 OBS 측정 도구 109개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
+- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 24개와 OBS 측정 도구 122개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
 - 번역은 언어당 478개 문구와 총 72개 PO 파일을 확인했다. 실제 OBS에서 한국어·영어·일본어로 GPU 선택과 저장, 설정 창 강제 종료와 재실행, 선택 복원과 정상 종료를 확인했다.
-- [Rust 도메인 시험](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023319)은 Linux, Windows와 Apple Silicon에서 통과했다. macOS는 첫 시도에 러너를 배정받지 못해 해당 작업만 다시 실행했다. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50191023395)의 네 분석 항목 모두 경고가 0건이었다. 네 워크플로는 `actionlint`로 검사했다. [Dependency Review](security.ko.md#dependency-review)는 풀 리퀘스트에서만 실행되므로 이번 푸시에서는 실행되지 않았다.
+- [Rust 도메인 시험](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776486)은 Linux, Windows와 Apple Silicon에서 통과했다. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776522)의 네 분석 항목 모두 경고가 0건이었다. 네 워크플로는 `actionlint`로 검사했다. [Dependency Review](security.ko.md#dependency-review)는 풀 리퀘스트에서만 실행되므로 이번 푸시에서는 실행되지 않았다.
 
 [FLV 시계](../../tests/encoding/flv.rs)와 [RTMP 수신기](../../tests/rtmp/protocol.rs) 시험에는 24비트 확장 시각 필드가 필요한 지점, 8시간 지점과 32비트 값이 순환하는 지점의 시각을 넣었다. 수신기가 여러 조각으로 나뉜 영상 메시지를 재조립한 뒤 FLV 태그의 시각을 확인했다. 실제 경과 시간은 장시간 시험에서 따로 측정한다.
 
@@ -69,6 +75,12 @@ Twitch와 YouTube의 1080p60을 차례로 시작한 시험에서는 두 RTMPS �
 - [시작·정지 반복 시험](../../tests/obs/cycles.py)은 RTMP와 SRT를 100회 시작하고 정지했다. 가장 긴 정리 시간은 0.417초였다. 키 삭제 창에서 기본으로 선택된 취소 버튼을 누르면 키가 유지되고 삭제를 선택해야 지워졌다. 출력과 인코더의 생성·해제 횟수가 일치했고 파일 디스크립터는 63개를 유지했다. 10회차부터 100회차까지 OBS RSS는 13.1 MiB 늘었다. RSS에는 호스트와 드라이버, 메모리 할당기도 포함되므로 핸들 수만으로 메모리 증가 원인을 판단할 수 없다.
 - [중간 합류 시험](../../tests/obs/joins.py)은 방송 중 RTMP 한 곳을 추가하고 연결을 끊은 뒤 다시 수신되면 OBS 도크에서 해당 행만 정지한다. 기본 인코더 재사용, 암호화 SRT와 녹화를 켠 205초 시험에서 네 차례 반복해 8번 게시했다. 도크에서 정지를 누른 뒤 대기로 돌아오기까지 최대 0.391초 걸렸다. 보호 대상 세 곳은 계속 송출됐고 추가 영상 인코더 1개는 종료 때 해제됐다.
 
+### 하드웨어 인코더 초기화 거부
+
+[NVENC 거부 시험](../../tests/obs/hardware.py)에서는 OBS 기본 방송과 독립 송출 한 곳을 720p30으로 시작했다. 새 송출지에는 시험 장비인 RTX 5080에서 지원하는 최소 크기보다 작은 128×72 H.264 영상을 요청했다. 드라이버가 인코더 초기화 단계에서 `NV_ENC_ERR_INVALID_PARAM`을 반환했다. 프로필에 설정한 세션 수와 대역폭 한도 검사는 별도로 진행했다.
+
+세 차례 모두 새 송출지는 TCP 연결을 열지 않았고 재시도나 소프트웨어 인코더 전환도 없었다. 기존 NVENC 세션 ID 두 개는 유지됐다. 독립 송출 수신기의 최대 영상 DTS 간격은 세 번 모두 34 ms였다. 새 송출지의 해상도를 1280×720으로 고친 뒤 직접 시작하자 기존 플러그인 인코더를 공유했다. 세 수신기는 각각 한 번만 연결됐다. 추가 시험에서는 해상도 변경을 저장한 뒤 2.5초간 기다렸다. 직접 시작하기 전까지 TCP 연결과 송출 시도는 없었다. GPU에서 허용하는 세션을 모두 소진하는 상황은 이 시험에 포함하지 않았다.
+
 ### 재접속 중 자격 증명 검사
 
 [재접속 시험](../../tests/obs/keychain.py)에서는 두 RTMP 송출지가 영상 인코더 하나를 공유했다. 첫 번째 송출지의 키는 임시 GNOME Keyring에 저장하고 두 번째 키는 현재 세션에서만 사용했다. 첫 번째 연결을 끊고 플러그인이 재시도를 기다리는 동안 다음 조건을 각각 시험했다.
@@ -98,6 +110,46 @@ SRT의 ACK·NAK 224개를 차단한 구간에서 헤더와 재전송을 포함�
 | 1 | 8 | 13 | 13 | 7 |
 | 2 | 9 | 4 | 4 | 9 |
 | 3 | 13 | 18 | 18 | 13 |
+
+## 8시간 연속 송출과 녹화
+
+현재 시험 도구는 `nvidia-smi encodersessions` 보고서 한 건을 GPU별로 따로 조회한 세션 수와 비교한다. 두 조회 사이에 다른 프로세스가 인코더를 시작하거나 정지하면 수치가 다를 수 있다. 이 경우 인코더 해제 여부를 판단할 수 없으므로 다른 GPU 세션 수가 바뀌지 않는 상태에서 다시 시험한다.
+
+같은 Linux 릴리스 모듈과 물리 GPU로 [장시간 시험](../../tests/obs/endurance.py)을 두 차례 진행했다. 일부 시간대에 두 시험이 겹쳤지만 OBS 프로세스와 루프백 네트워크는 각각 격리했다. 첫 번째 시험에서는 OBS 기본 인코더를 재사용했다. 두 번째 시험에서는 연동된 두 송출지가 플러그인 전용 인코더를 공유했고 녹화와 객체 해제 검사를 강화했다. 두 시험 모두 720p30 기본 방송, 기본 방송에 연동한 RTMP·RTMPS, 독립적으로 송출한 360p30 암호화 SRT와 MKV 분할 녹화를 각각 8시간 유지했다.
+
+15분마다 네 번째 송출지를 추가했다. 시험용 중계기가 이 송출지의 TCP 연결을 끊었다. 자동 재접속 후 새 연결에서 프로토콜 헤더 등을 포함해 1,600,000바이트 이상을 받으면 도크에서 해당 행의 정지 버튼을 눌렀다. 두 시험 모두 이 과정을 32회 반복해 최초 연결과 재접속을 합쳐 64회 송출했다. 나머지 수신기는 계속 데이터를 받았다. 기본 방송을 정지하자 연동된 두 송출지는 종료됐고 독립 SRT는 전체 정지를 누를 때까지 유지됐다. OBS와 모든 수신기는 정상 종료됐다.
+
+| 측정 항목 | OBS 기본 인코더 재사용 | 플러그인 전용 인코더 공유 |
+| --- | ---: | ---: |
+| 시작·종료 시 OBS 프로세스별 NVENC 세션 수(기본 방송 포함) | 2 | 3 |
+| 연결 초기화 요청부터 재접속 후 1.6 MB 수신까지 걸린 최장 시간 | 7.014초 | 7.260초 |
+| 도크에서 개별 정지 후 대기 상태로 돌아오기까지 걸린 최장 시간 | 359 ms | 359 ms |
+| 예열 후 OBS RSS 중앙값 변화 | +2.27 MiB | +3.54 MiB |
+| 파일 디스크립터 수와 스레드 수의 중앙값 변화 | 0 / 0 | 0 / 0 |
+| MKV 녹화 파일 전환 횟수 | 2,618 | 2,618 |
+| 수신기의 미디어 시각이 경과 시간보다 뒤처진 최대치 | 327 ms | 203 ms |
+
+10분간 예열한 뒤 첫 30분과 마지막 30분을 비교했다. 두 시험 모두 RSS 증가량이 [허용 기준인 32 MiB](reliability.ko.md#출시-시험) 이내였다. 미디어 시각은 각 수신기의 첫 보고를 기준으로 실제 경과 시간과 비교했다. 시청자에게 도달하기까지의 지연은 따로 측정해야 한다. RTMP와 RTMPS의 드롭 수는 0이었다. SRT에서는 드롭 수를 제공하지 않았다. 각 시험에서 수집한 표본 481개를 순서대로 비교했을 때 수신기 네 곳 모두 매번 프레임 수가 늘고 미디어 시각이 진행됐다.
+
+두 시험 모두 수신기에서는 연속 송출의 시작과 끝 구간, 첫 번째와 마지막 중간 합류 구간을 표본으로 보관했다. 첫 시험에서는 녹화 표본을 포함해 파일마다 최대 3초를 디코딩하고 플러그인이 생성한 영상 인코더 1개의 해제를 확인했다. 두 번째 시험에서는 수신 표본과 [로컬 녹화 파일 2,619개](../../tests/obs/test_recordings.py)를 모두 끝까지 디코딩했다. 이때 플러그인이 생성한 출력 객체 67개, 영상 인코더 2개와 음성 인코더 2개가 모두 해제됐다. 두 시험 모두 8시간 분량의 수신 데이터 전체를 저장하지는 않았다.
+
+## 인코더 공유에 따른 자원 사용량
+
+RTMP 송출지 하나를 추가한 상태에서 같은 설정으로 한 곳을 더 연결하자 OBS RSS 중앙값은 **0.78 MiB** 늘었고 **NVENC 세션 수는 그대로였다**. 두 번째 송출지의 키프레임 간격만 1초에서 2초로 바꾸면 별도 인코더가 필요했다. 인코더를 공유할 때는 분리할 때보다 NVENC 세션 1개, OBS RSS 161.55 MiB, GPU 프레임 버퍼 메모리 290 MB를 적게 사용했다.
+
+두 장시간 시험이 모두 끝난 뒤 [벤치마크](../../tests/obs/benchmark.py)를 진행했다. 매번 새 OBS 프로세스에서 합성 720p30 영상과 H.264 3,000 kbps, AAC 128 kbps 설정으로 로컬 RTMP 수신기에 송출했다. 녹화는 끄고 설정 창은 닫았다. 다섯 가지 구성을 세 차례씩 총 15회 시험했다. 매회 10분간 예열한 뒤 15분간 측정했고 두 번째 회차에는 구성 순서를 뒤집었다.
+
+| 기본 방송을 포함한 구성 | CPU 중앙값 | CPU 평균 | CPU p95 | RSS (MiB) | NVENC 세션 | GPU 프레임 버퍼 (MB) | 인코더 사용률 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 플러그인 없이 기본 방송만 송출 | 148.885% | 148.657% | 150.904% | 752.83 | 1 | 320 | 2% |
+| 플러그인 로드 후 유휴 상태 | 147.914% | 148.446% | 150.903% | 755.31 | 1 | 320 | 1% |
+| 추가 송출 1곳 | 150.890% | 150.667% | 152.896% | 919.03 | 2 | 609 | 2% |
+| 추가 송출 2곳, 인코더 공유 | 150.899% | 151.190% | 153.865% | 919.81 | 2 | 609 | 3% |
+| 추가 송출 2곳, 인코더 분리 | 151.899% | 152.362% | 154.882% | 1,081.36 | 3 | 899 | 3% |
+
+각 칸은 세 차례의 측정 결과에서 해당 지표의 중앙값을 구한 값이다. CPU 사용률은 논리 CPU 한 개를 100%로 두고 소프트웨어 장면 합성을 포함한 OBS 프로세스 전체에서 측정했다. 평균은 전체 측정 시간 동안 사용한 CPU 시간으로 계산했다. CPU 측정 구간은 13,485개, 해당 프로세스의 GPU 표본은 465개였다. 프레임 버퍼는 드라이버가 표시한 MB 단위를 그대로 사용했다.
+
+[CPU와 RSS 목표](reliability.ko.md#자원-절감-판정)를 충족했다. 유휴 상태의 RSS는 2.48 MiB 늘었다. CPU 중앙값은 유휴 상태에서 0.971%p 낮아졌고 같은 설정으로 두 번째 송출지를 추가했을 때 0.009%p 높아졌다. 두 차이 모두 회차별 변동에 비해 작아 유휴 상태에서 CPU 사용량이 줄었다고 단정하기 어렵다. 수신 표본 30개는 모두 디코딩했다. 이 벤치마크에서는 원본 프레임 복사 횟수와 전체 프레임 손실률을 직접 측정하지 않았다.
 
 ## 재현 명령
 
@@ -130,6 +182,7 @@ for scenario in gpu limits audio encrypted cancel bad-cert handoff shared-all sh
     tests/obs/run.sh loopback "$plugin" --scenario "$scenario" || exit 1
 done
 tests/obs/run.sh pressure "$plugin"
+tests/obs/run.sh hardware "$plugin"
 tests/obs/run.sh srt-stop "$plugin"
 tests/obs/run.sh cancel-cycles "$plugin" --count 100
 tests/obs/run.sh cycles "$plugin" --count 100
@@ -137,5 +190,7 @@ for scenario in lock profile exit; do
     tests/obs/run.sh keychain "$plugin" --scenario "$scenario" || exit 1
 done
 tests/obs/run.sh isolation "$plugin" --seconds 300 --blackout 60 --markers
-tests/obs/run.sh endurance "$plugin" --seconds 205 --report-every 15 --record --srt-encrypted --reuse-main --join-interval 45
+tests/obs/run.sh endurance "$plugin" --seconds 28800 --record --srt-encrypted --reuse-main --join-interval 900
+tests/obs/run.sh endurance "$plugin" --seconds 28800 --record --srt-encrypted --join-interval 900
+tests/obs/run.sh benchmark "$plugin" --warmup 600 --seconds 900 --rounds 3
 ```

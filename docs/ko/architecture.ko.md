@@ -67,7 +67,7 @@ cargo test-release
 
 [테스트 워크플로](../../.github/workflows/tests.yml)는 push, pull request, 수동 실행에 연결한다. [GitHub 호스팅 러너](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)에서 `ubuntu-latest`(x86_64), `windows-latest`(x64 MSVC), `macos-latest`(Apple Silicon)의 Rust 호스트와 1.100.1 버전을 확인한 뒤 같은 네 명령을 실행한다. Linux에서 [패키지명 검사](../../tests/policy/workspace.py)를 실행한다. 읽기 권한만 부여하고 체크아웃 인증을 남기지 않는다. 일반 PR에 방송용 비밀이나 실기 장비를 제공하지 않는다.
 
-[네이티브 워크플로](../../.github/workflows/native.yml)는 세 운영체제에서 OBS SDK와 Qt를 준비한 뒤 모듈과 GPUI 창을 빌드해 패키지 구조를 검사한다. [네이티브 로더 검사](../../tests/obs/load.py)는 각 OS에서 패키징한 모듈을 메모리에 로드하고 이름, libobs API 버전과 필수 함수를 확인한다. OBS 호스트 초기화와 방송 시작은 별도 통합 시험으로 수행한다. `cargo native`와 `cargo native-release`는 같은 기능 조합을 사용한다. [Rust 1.100.1 사용 기준](rust.ko.md)과 [빌드 방법](build.ko.md)을 함께 확인한다.
+[네이티브 워크플로](../../.github/workflows/native.yml)는 세 운영체제에서 OBS SDK와 Qt를 준비한 뒤 OBS 모듈과 GPUI 설정 앱을 디버그와 릴리스 모드로 빌드하고 각 패키지를 별도 디렉터리에 구성한다. [네이티브 로더 검사](../../tests/obs/load.py)는 각 패키지의 모듈을 로드해 이름, libobs API 버전과 필수 함수를 확인한다. macOS에서는 각 번들의 Info.plist와 실행 파일 두 개의 arm64 아키텍처도 확인한다. OBS 호스트 초기화와 방송 시작은 별도 통합 시험으로 수행한다. `cargo native`와 `cargo native-release`는 같은 기능 조합을 사용한다. [Rust 1.100.1 사용 기준](rust.ko.md)과 [빌드 방법](build.ko.md)을 함께 확인한다.
 
 ## Rust 보안 검토
 

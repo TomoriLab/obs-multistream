@@ -41,7 +41,7 @@ cargo tree --workspace --locked --features native -e normal,build
 cargo tree -p obs-multistream-plugin --locked --features native -e normal,build
 ```
 
-RustSec 데이터베이스 [79da0be](https://github.com/RustSec/advisory-db/commit/79da0be5562ad9d0ef2455b2ec0144c376375db4)로 잠금 파일 680개 패키지를 검사했다. 알려진 취약점 일치 건수는 0건이고 유지보수 중단 경고가 5건이다.
+한국 시각 2026년 12월 19일에 RustSec 데이터베이스 [d1dd20e](https://github.com/RustSec/advisory-db/commit/d1dd20eee77ca1ca60ed63d7bc9c0d1db691e284)로 잠금 파일 680개 패키지를 검사했다. 알려진 취약점 일치 건수는 0건이고 유지보수 중단 경고가 5건이다.
 
 - [paste 1.0.15](https://rustsec.org/advisories/RUSTSEC-2024-0436.html)는 잠금 파일에 남아 있지만 Linux 네이티브 기능 조합의 의존성 트리에는 나타나지 않았다.
 - [ttf-parser 0.25.1](https://rustsec.org/advisories/RUSTSEC-2026-0192.html), [zvariant 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0370.html), [zbus_names 4.3.5](https://rustsec.org/advisories/RUSTSEC-2026-0371.html), [zvariant_derive 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0372.html)는 Linux GPUI 설정 창의 전이 의존성이다. Linux 키체인 경로는 별도의 `zbus 6`을 쓴다. GPUI와 접근성 라이브러리를 갱신할 때 이 경로를 다시 검토한다.
@@ -65,3 +65,7 @@ RustSec 데이터베이스 [79da0be](https://github.com/RustSec/advisory-db/comm
 [Dependency Review](../../.github/workflows/dependency-review.yml)는 읽기 권한으로 풀 리퀘스트의 기준 커밋과 제안 커밋을 비교한다. 의존성 그래프 API를 직접 사용한다. 제안 코드를 체크아웃하거나 댓글을 게시하지 않으며 OpenSSF Scorecard 조회도 끈다. 런타임·개발·분류 미상 의존성에서 심각도 낮음 이상의 알려진 취약점이 새로 들어오면 검사를 실패로 처리한다. 수정 버전이 알려져 있으면 요약에 표시한다.
 
 첫 풀 리퀘스트 전에 [의존성 그래프를 켠다](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/enable-dependency-graph). 비공개 조직 저장소에서 [의존성 검토](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review)를 사용하려면 Code Security 지원도 필요하다. 푸시 워크플로가 성공해도 풀 리퀘스트 검사의 동작은 따로 확인해야 한다. 라이선스 검사 기능은 켜되 프로젝트별 허용 목록은 따로 지정하지 않았다. 호환성은 [배포 고지](THIRD_PARTY.ko.md)를 기준으로 검토한다. 기존 의존성을 포함한 전체 잠금 파일은 별도의 [RustSec 검사](../../.github/workflows/tests.yml)에서 계속 확인한다.
+
+한국 시각 2026년 12월 19일에 GitHub가 이 저장소의 매니페스트 17개를 인식했다. [의존성 비교 API](https://docs.github.com/en/rest/dependency-graph/dependency-review#get-a-diff-of-the-dependencies-between-commits)로 [시험용 자격 증명 변경](https://github.com/TomoriLab/obs-multistream/compare/67d789c64bb7f0df37f0952953e318297c649f75...96c7263af38eff5d2213b775f404eb0b2ef6a681)을 조회하자 `getrandom`을 개발 의존성으로 추가한 두 곳이 모두 표시됐다. 이후 하드웨어 시험과 네이티브 워크플로 변경에서는 의존성 차이가 없었다. API 접근과 변경 감지를 확인했다.
+
+외부 통신을 차단한 임시 환경에서 Node.js 24로 [워크플로에 고정한 액션](https://github.com/actions/dependency-review-action/tree/bbc44d14a204704ccc493733616cd1e93a0321ec)을 실행했다. 풀 리퀘스트 이벤트와 API는 로컬에서 모의 구성했다. 앞서 조회한 실제 변경, 변경 없음, 시험용 의존성 제거는 통과했다. 심각도가 낮은 가상 취약점이 런타임·개발·분류 미상 의존성에 각각 추가된 세 경우와 HTTP 403 응답은 모두 검사에 실패했다. 실제 풀 리퀘스트는 만들지 않았다. GitHub의 풀 리퀘스트 이벤트 전달과 브랜치 보호 동작은 별도 확인이 필요하다.
