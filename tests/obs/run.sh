@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 case "${1:-}" in
     appearance) script="tests/settings/appearance.py"; shift ;;
-    load|loopback|isolation|srt-stop|cancel-cycles|cycles|benchmark|endurance|pressure|native-settings) script="tests/obs/$1.py"; shift ;;
+    load|loopback|isolation|srt-stop|cancel-cycles|cycles|benchmark|endurance|keychain|pressure|native-settings) script="tests/obs/$1.py"; shift ;;
     *) printf '%s\n' 'Expected a native test name.' >&2; exit 2 ;;
 esac
 root=(bwrap --die-with-parent --unshare-net --ro-bind / / --dev-bind /dev /dev --proc /proc --tmpfs /tmp --dir /tmp/home)

@@ -43,6 +43,7 @@ def private_store(stack, home):
         ["gdbus", "wait", "--session", "--timeout", "10", "org.freedesktop.secrets"], check=True
     )
     assert keyring.poll() is None
+    return keyring
 
 
 def key_dialog(client, target, sentinel):
