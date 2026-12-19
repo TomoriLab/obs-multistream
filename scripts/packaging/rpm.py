@@ -26,6 +26,9 @@ def build_rpm(bundle: Path, dest: Path, version: str, epoch: int) -> None:
     # rpmbuild expands percent sequences in paths. Keep all caller paths out of the spec.
     with tempfile.TemporaryDirectory(prefix="rpmbuild-", dir="/tmp") as temporary:
         work = Path(temporary)
+        # A fresh Ubuntu image may have no RPM database and no writable global lock.
+        database = work / "rpmdb"
+        database.mkdir(mode=0o700)
         source = work / "SOURCES" / safe_path(context["NAME"])
         if bundle.is_symlink():
             raise ValueError("RPM staging does not allow symlinks")
@@ -59,6 +62,9 @@ def build_rpm(bundle: Path, dest: Path, version: str, epoch: int) -> None:
                 f"_topdir {work}",
                 "--define",
                 f"_tmppath {work}",
+                # RPM reapplies --define when --target reloads macros, but drops --dbpath.
+                "--define",
+                f"_dbpath {database}",
                 "-bb",
                 rendered.name,
             ],
@@ -66,6 +72,7 @@ def build_rpm(bundle: Path, dest: Path, version: str, epoch: int) -> None:
             env={
                 "PATH": "/usr/bin:/bin",
                 "HOME": str(work),
+                "XDG_CONFIG_HOME": str(work),
                 "TMPDIR": str(work),
                 "LC_ALL": "C",
                 "SOURCE_DATE_EPOCH": str(epoch),

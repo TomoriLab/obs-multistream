@@ -26,7 +26,9 @@ from scripts.packaging.templates import ROOT
 )
 class RpmTests(unittest.TestCase):
     def setUp(self):
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp"))).resolve()
+        self.database = self.home / "rpmdb"
+        self.database.mkdir(mode=0o700)
         self.enterContext(patch.dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.home)))
         work = self.home / "build %{undefined} path"
         self.arch = platform.machine()
@@ -41,7 +43,8 @@ class RpmTests(unittest.TestCase):
 
     def query(self, *args):
         with self.dest.open("rb") as archive:
-            return subprocess.check_output(["rpm", "-qp", *args, "-"], stdin=archive, text=True)
+            command = ["rpm", "--noplugins", "--dbpath", self.database, "-qp", *args, "-"]
+            return subprocess.check_output(command, stdin=archive, text=True)
 
     def test_both_rpm_targets_install_in_lib64(self):
         templates = TEMPLATES / "rpm"
@@ -53,7 +56,27 @@ class RpmTests(unittest.TestCase):
             self.assertIn(f"/usr/lib/rpm/platform/{cpu}-linux/macros", macros)
             text = render(templates / spec["build"]["template"], context)
             self.assertIn(f"ExclusiveArch: {cpu}\n", text)
+            self.assertIn("Requires: obs-studio >= 33.0.1\n", text)
+            self.assertEqual(context["MIN_OBS"], "33.0.3")
             self.assertIn("%global plugins /usr/lib64/obs-modules/plugins", text)
+
+    def editable_spec(self):
+        templates = self.home / "templates/rpm"
+        shutil.copytree(ROOT / "packaging/rpm", templates)
+        self.enterContext(patch("scripts.packaging.rpm.TEMPLATES", templates.parent))
+        return templates / "obs-multistream.spec.in"
+
+    def test_build_uses_a_disposable_rpm_database(self):
+        # Check the effective macro after --target reloads the configuration. Some versions
+        # skip opening the database entirely when the spec declares no BuildRequires.
+        spec = self.editable_spec()
+        spec.write_text(
+            '%if "%{_dbpath}" != "%{_topdir}/rpmdb"\n'
+            "%{error:rpmbuild ignored its private database}\n"
+            "%endif\n" + spec.read_text("utf-8"),
+            "utf-8",
+        )
+        build_rpm(self.bundle, self.dest, "1.2.3", 1700000000)
 
     def test_reproducible_payload_metadata_and_dependencies(self):
         for filename in (self.home / ".rpmmacros", self.home / "rpm/macros"):
@@ -68,7 +91,7 @@ class RpmTests(unittest.TestCase):
             f"obs-multistream 1.2.3 1 {self.arch} localhost 1700000000",
         )
         requires = self.query("--requires").splitlines()
-        self.assertIn("obs-studio >= 33.0.3", requires)
+        self.assertIn("obs-studio >= 33.0.1", requires)
         self.assertIn("obs-studio < 34", requires)
         self.assertIn("libc.so.6()(64bit)", requires)
         self.assertIn("libvulkan.so.1()(64bit)", requires)
@@ -123,18 +146,15 @@ class RpmTests(unittest.TestCase):
         self.assertFalse(self.dest.exists())
 
     def test_rendered_spec_controls_release_dependencies_and_paths(self):
-        templates = self.home / "templates/rpm"
-        shutil.copytree(ROOT / "packaging/rpm", templates)
-        spec = templates / "obs-multistream.spec.in"
+        spec = self.editable_spec()
         spec.write_text(
             spec.read_text("utf-8")
             .replace("Release: @RELEASE@", "Release: 12")
             .replace("obs-modules/plugins", "fixture/plugins")
-            .replace("obs-studio >= @MIN_OBS@", "obs-studio >= 33.0.5"),
+            .replace("obs-studio >= @MIN_RPM_OBS@", "obs-studio >= 33.0.5"),
             "utf-8",
         )
-        with patch("scripts.packaging.rpm.TEMPLATES", templates.parent):
-            build_rpm(self.bundle, self.dest, "1.2.3", 0)
+        build_rpm(self.bundle, self.dest, "1.2.3", 0)
         self.assertEqual(self.query("--qf", "%{RELEASE}"), "12")
         self.assertIn("obs-studio >= 33.0.5", self.query("--requires").splitlines())
         self.assertIn("/usr/lib64/fixture/plugins/obs-multistream.so", self.query("-l").splitlines())

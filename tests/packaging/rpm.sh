@@ -10,18 +10,22 @@ fail() {
 [[ $# == 2 ]] || fail "Usage: $0 <archive.rpm> <portable obs-multistream directory>"
 archive=$1
 bundle=$2
-work=$(mktemp -d)
+work=$(mktemp -d /tmp/obs-multistream-rpm.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
+
+mkdir -m 700 "$work/rpmdb"
 
 # RPM expands macros even in input paths. Supply the package as a file descriptor.
 query_package() {
-    HOME="$work" XDG_CONFIG_HOME="$work" rpm -qp "$@" - < "$archive"
+    HOME="$work" XDG_CONFIG_HOME="$work" rpm --noplugins --dbpath "$work/rpmdb" -qp "$@" - < "$archive"
 }
 
-read -r version release arch libdir multiarch < <(python3 -B - <<'PY'
+read -r version release arch libdir multiarch min_obs next_obs < <(python3 -B - <<'PY'
 from scripts.packaging.templates import values, workspace_version
 fields = values(workspace_version())
-print(fields["VERSION"], fields["RELEASE"], fields["ARCH"], fields["RPM_LIBDIR"], fields["MULTIARCH"])
+print(*(fields[key] for key in (
+    "VERSION", "RELEASE", "ARCH", "RPM_LIBDIR", "MULTIARCH", "MIN_RPM_OBS", "NEXT_OBS",
+)))
 PY
 )
 identity=$(query_package --qf '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}')
@@ -32,7 +36,7 @@ for check in --scripts --triggers --filetriggers; do
     [[ -z $scripts ]] || fail "Unexpected RPM scriptlets: $check"
 done
 requires=$(query_package --requires)
-for requirement in 'obs-studio >= 33.0.3' 'obs-studio < 34' \
+for requirement in "obs-studio >= $min_obs" "obs-studio < $next_obs" \
     'libobs.so.30()(64bit)' 'libobs-frontend-api.so.30()(64bit)' \
     'libQt6Widgets.so.6()(64bit)' 'libxkbcommon.so.0()(64bit)' 'libvulkan.so.1()(64bit)'; do
     grep -Fxq "$requirement" <<< "$requires" || fail "Missing RPM requirement: $requirement"

@@ -16,7 +16,7 @@ License: @LICENSE@
 URL: @REPOSITORY@
 ExclusiveArch: @ARCH@
 AutoProv: no
-Requires: obs-studio >= @MIN_OBS@
+Requires: obs-studio >= @MIN_RPM_OBS@
 Requires: obs-studio < @NEXT_OBS@
 # GPUI loads these graphics libraries at runtime, outside the ELF dependency scan.
 Requires: libvulkan.so.1()(64bit)

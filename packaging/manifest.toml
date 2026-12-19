@@ -6,6 +6,8 @@ REPOSITORY = "https://github.com/TomoriLab/obs-multistream"
 MAINTAINER = "Euiseo Cha <escha@zeroday0619.dev>"
 BUNDLE_ID = "dev.tomorilab.obs-multistream"
 MIN_OBS = "33.0.3"
+# The openSUSE Tumbleweed package uses the same OBS 33 module ABI.
+MIN_RPM_OBS = "33.0.1"
 NEXT_OBS = "34"
 MIN_MACOS = "13.0"
 RELEASE = "1"
