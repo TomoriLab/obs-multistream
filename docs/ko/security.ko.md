@@ -41,7 +41,7 @@ cargo tree --workspace --locked --features native -e normal,build
 cargo tree -p obs-multistream-plugin --locked --features native -e normal,build
 ```
 
-한국 시각 2026년 12월 19일에 RustSec 데이터베이스 [d1dd20e](https://github.com/RustSec/advisory-db/commit/d1dd20eee77ca1ca60ed63d7bc9c0d1db691e284)로 잠금 파일 680개 패키지를 검사했다. 알려진 취약점 일치 건수는 0건이고 유지보수 중단 경고가 5건이다.
+한국 시각 2026년 12월 19일에 RustSec 데이터베이스 [5b2b785](https://github.com/RustSec/advisory-db/commit/5b2b7853b76ff541d8c5af72de0f8b919abed179)로 잠금 파일 680개 패키지를 검사했다. 알려진 취약점 일치 건수는 0건이고 유지보수 중단 경고가 5건이다.
 
 - [paste 1.0.15](https://rustsec.org/advisories/RUSTSEC-2024-0436.html)는 잠금 파일에 남아 있지만 Linux 네이티브 기능 조합의 의존성 트리에는 나타나지 않았다.
 - [ttf-parser 0.25.1](https://rustsec.org/advisories/RUSTSEC-2026-0192.html), [zvariant 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0370.html), [zbus_names 4.3.5](https://rustsec.org/advisories/RUSTSEC-2026-0371.html), [zvariant_derive 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0372.html)는 Linux GPUI 설정 창의 전이 의존성이다. Linux 키체인 경로는 별도의 `zbus 6`을 쓴다. GPUI와 접근성 라이브러리를 갱신할 때 이 경로를 다시 검토한다.

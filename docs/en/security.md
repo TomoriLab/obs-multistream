@@ -41,7 +41,7 @@ cargo tree --workspace --locked --features native -e normal,build
 cargo tree -p obs-multistream-plugin --locked --features native -e normal,build
 ```
 
-On December 19, 2026 (KST), an audit against RustSec database [d1dd20e](https://github.com/RustSec/advisory-db/commit/d1dd20eee77ca1ca60ed63d7bc9c0d1db691e284) checked 680 packages in the lockfile. It reported 0 known vulnerabilities and 5 unmaintained warnings.
+On December 19, 2026 (KST), an audit against RustSec database [5b2b785](https://github.com/RustSec/advisory-db/commit/5b2b7853b76ff541d8c5af72de0f8b919abed179) checked 680 packages in the lockfile. It reported 0 known vulnerabilities and 5 unmaintained warnings.
 
 - [paste 1.0.15](https://rustsec.org/advisories/RUSTSEC-2024-0436.html) remains in the lockfile, though it does not appear in the dependency tree for the Linux native feature set.
 - [ttf-parser 0.25.1](https://rustsec.org/advisories/RUSTSEC-2026-0192.html), [zvariant 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0370.html), [zbus_names 4.3.5](https://rustsec.org/advisories/RUSTSEC-2026-0371.html), and [zvariant_derive 5.15.1](https://rustsec.org/advisories/RUSTSEC-2026-0372.html) are transitive dependencies of the Linux GPUI Settings window. The Linux keychain path uses a separate `zbus 6` dependency. Revisit this dependency path when updating GPUI and the accessibility libraries.

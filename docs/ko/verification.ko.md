@@ -36,11 +36,15 @@ Ubuntu 26.04에서 네트워크를 차단하고 [d220012 소스](https://github.
 - Rust 1.100.1에서 `cargo fmt-check`, `cargo lint`와 네이티브 전체 대상 Clippy가 통과했다. `cargo test-all`과 `cargo test-release`는 각각 272개, 네이티브 디버그와 릴리스는 각각 308개를 통과했다. 같은 시험을 빌드별로 반복한 수치다.
 - 환경 의존 시험은 기본 3개와 네이티브 추가 2개로 나눴다. [RTMP·TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), [설정 창과 부모 프로세스](../../tests/settings/launch.rs), [GPUI 입력과 저장](../../tests/settings/native_ipc.rs)을 각각 격리해서 실행했다.
 - Qt 도크, 이름 조회, CUDA와 VAAPI 장치 열거, [인코딩 콜백 수명](../../tests/obs/test-capture.sh)을 확인했다. 콜백은 AddressSanitizer와 UndefinedBehaviorSanitizer를 켜고 실행했다. Linux 자격 증명 시험은 임시 D-Bus와 GNOME Keyring을 사용한다.
-- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 24개와 OBS 측정 도구 122개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
+- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 시험 24개, OBS 측정 도구 시험 122개와 [파일 대화상자와 IPC 시험](../../tests/settings/test_native_transfer.py) 6개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
 - 번역은 언어당 478개 문구와 총 72개 PO 파일을 확인했다. 실제 OBS에서 한국어·영어·일본어로 GPU 선택과 저장, 설정 창 강제 종료와 재실행, 선택 복원과 정상 종료를 확인했다.
 - [Rust 도메인 시험](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776486)은 Linux, Windows와 Apple Silicon에서 통과했다. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776522)의 네 분석 항목 모두 경고가 0건이었다. 네 워크플로는 `actionlint`로 검사했다. [Dependency Review](security.ko.md#dependency-review)는 풀 리퀘스트에서만 실행되므로 이번 푸시에서는 실행되지 않았다.
 
 [FLV 시계](../../tests/encoding/flv.rs)와 [RTMP 수신기](../../tests/rtmp/protocol.rs) 시험에는 24비트 확장 시각 필드가 필요한 지점, 8시간 지점과 32비트 값이 순환하는 지점의 시각을 넣었다. 수신기가 여러 조각으로 나뉜 영상 메시지를 재조립한 뒤 FLV 태그의 시각을 확인했다. 실제 경과 시간은 장시간 시험에서 따로 측정한다.
+
+### 네이티브 파일 대화상자
+
+시험용 GPUI 창의 이벤트 처리를 1.8초 늦추자 [Linux 작업](https://github.com/TomoriLab/obs-multistream/actions/runs/50395616176/job/155484704104)에서 나타난 저장 대화상자 누락이 재현됐다. [시험 도구](../../tests/settings/native_transfer.py)는 검토 화면과 포털 요청 한 건을 확인한 뒤 프로필을 전환한다. 이전 요청에는 별도 저장 경로로 응답하고 앱이 종료된 뒤에도 해당 파일이 생기지 않았는지 검사한다. Ubuntu 26.04에서 일반 실행 5회, 지연 실행 3회와 릴리스 빌드 실행 1회가 모두 통과했다. 매번 Xvfb 화면과 D-Bus 세션을 격리했다.
 
 ## 플랫폼별 수신
 
@@ -153,7 +157,7 @@ RTMP 송출지 하나를 추가한 상태에서 같은 설정으로 한 곳을 �
 
 ## 재현 명령
 
-[빌드 방법](build.ko.md)에 따라 릴리스 모듈을 준비한다. Linux 통합 시험에는 OBS, NVIDIA 드라이버, FFmpeg, OpenSSL, Bubblewrap, Xvfb, xauth, xdotool, D-Bus, Python과 사용자 네임스페이스가 필요하다. 라이브 프로필에서 실행하지 않는다.
+[빌드 방법](build.ko.md)에 따라 릴리스 모듈을 준비한다. Linux 통합 시험에는 OBS, NVIDIA 드라이버, FFmpeg, OpenSSL, Bubblewrap, Xvfb, xauth, xdotool, D-Bus, Python과 사용자 네임스페이스가 필요하다. 실제 방송 프로필에서 실행하지 않는다. 파일 대화상자 검사에는 ImageMagick, Pillow, Python D-Bus 바인딩과 PyGObject도 필요하다.
 
 ```sh
 cargo fmt-check
@@ -168,6 +172,7 @@ python3 tests/policy/workspace.py
 python3 scripts/sync_i18n.py --check
 python3 -B -m unittest discover -s tests -p 'test_*.py'
 python3 -B -m unittest discover -s tests/obs -p 'test_*.py'
+/usr/bin/python3 -B -m unittest discover -s tests/settings -p 'test_*.py'
 ```
 
 ```sh
@@ -175,6 +180,7 @@ plugin=target/staged/obs-multistream/obs-multistream.so
 settings=target/staged/obs-multistream/obs-multistream-settings
 python3 tests/obs/load.py --check-abi "$plugin"
 tests/obs/run.sh load "$plugin"
+/usr/bin/python3 tests/settings/native_transfer.py "$settings"
 tests/obs/run.sh native-settings "$plugin" "$settings" --check-gpu --locale ko-KR en-US ja-JP
 for scenario in gpu limits audio encrypted cancel bad-cert handoff shared-all shared-main delay markers twitch-youtube platforms fanout \
     twitch twitch-50 twitch-25 chzzk youtube cime-premium cime-uhd-stable \

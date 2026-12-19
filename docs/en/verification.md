@@ -36,11 +36,15 @@ Two further clean builds with the same disposable [`CONST_RANDOM_SEED`](https://
 - Rust 1.100.1 passed `cargo fmt-check`, `cargo lint` and Clippy across all native targets. The default debug and release runs passed 272 tests each. Native debug and release runs passed 308 each. The same cases run in multiple configurations.
 - Three tests require an external test environment, with two more when building native features. Separate runs covered [RTMP and TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), the [settings window and parent process](../../tests/settings/launch.rs) and [GPUI input and saves](../../tests/settings/native_ipc.rs).
 - Native tests exercised the Qt dock, name resolution, CUDA and VAAPI device enumeration and [encoder callback lifetime](../../tests/obs/test-capture.sh). Callback tests ran under AddressSanitizer and UndefinedBehaviorSanitizer. Linux credential tests used a private D-Bus session and GNOME Keyring.
-- Python discovery covered 24 packaging, SDK, Git ignore, workflow and documentation tests, plus 122 tests for the OBS harness. [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
+- Python discovery covered 24 packaging, SDK, Git ignore, workflow and documentation tests, 122 tests for the OBS harness and six [file dialog and IPC tests](../../tests/settings/test_native_transfer.py). [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
 - Catalog checks covered 478 messages per language across 72 PO files. In English, Korean and Japanese, the settings window retained the selected GPU after save, forced termination, restart and a clean exit from OBS.
 - [Rust domain tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776486) passed on Linux, Windows and Apple Silicon. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776522) reported zero findings in its four categories. `actionlint` checked all four workflows. [Dependency Review](security.md#dependency-review) runs only on pull requests, so the push did not exercise it.
 
 The [FLV clock test](../../tests/encoding/flv.rs) and [RTMP peer test](../../tests/rtmp/protocol.rs) inject timestamps at the extended 24-bit field threshold, at eight hours and across the 32-bit wrap. The peer reassembles multi-chunk video and checks the timestamps in the resulting FLV tags. The endurance test below measures actual elapsed time separately.
+
+### Native file dialogs
+
+Delaying the synthetic GPUI window by 1.8 seconds reproduced the missing save dialog reported by the [Linux job](https://github.com/TomoriLab/obs-multistream/actions/runs/50395616176/job/155484704104). The [driver](../../tests/settings/native_transfer.py) now waits for the review screen and a single portal request before changing profiles. It sends the late response to a separate path and checks that the file is still absent after the app exits. On Ubuntu 26.04 the repeat run passed five normal starts, three delayed starts and a release build. Each run used a private Xvfb display and D-Bus session.
 
 ## Platform profiles
 
@@ -153,7 +157,7 @@ The [CPU and RSS targets](reliability.md#resource-savings-evaluation) were met. 
 
 ## Reproduction
 
-Follow the [build instructions](build.md) to stage a release. Linux integration tests need OBS, the NVIDIA driver, FFmpeg, OpenSSL, Bubblewrap, Xvfb, xauth, xdotool, D-Bus, Python and unprivileged user namespaces. Use the isolated launcher with synthetic profiles.
+Follow the [build instructions](build.md) to stage a release. Linux integration tests need OBS, the NVIDIA driver, FFmpeg, OpenSSL, Bubblewrap, Xvfb, xauth, xdotool, D-Bus, Python and unprivileged user namespaces. Use the isolated launcher with synthetic profiles. The file dialog checks also require ImageMagick, Pillow, Python D-Bus bindings and PyGObject.
 
 ```sh
 cargo fmt-check
@@ -168,6 +172,7 @@ python3 tests/policy/workspace.py
 python3 scripts/sync_i18n.py --check
 python3 -B -m unittest discover -s tests -p 'test_*.py'
 python3 -B -m unittest discover -s tests/obs -p 'test_*.py'
+/usr/bin/python3 -B -m unittest discover -s tests/settings -p 'test_*.py'
 ```
 
 ```sh
@@ -175,6 +180,7 @@ plugin=target/staged/obs-multistream/obs-multistream.so
 settings=target/staged/obs-multistream/obs-multistream-settings
 python3 tests/obs/load.py --check-abi "$plugin"
 tests/obs/run.sh load "$plugin"
+/usr/bin/python3 tests/settings/native_transfer.py "$settings"
 tests/obs/run.sh native-settings "$plugin" "$settings" --check-gpu --locale ko-KR en-US ja-JP
 for scenario in gpu limits audio encrypted cancel bad-cert handoff shared-all shared-main delay markers twitch-youtube platforms fanout \
     twitch twitch-50 twitch-25 chzzk youtube cime-premium cime-uhd-stable \
