@@ -115,6 +115,7 @@ jobs:
         run: |
           xvfb-run -a dbus-run-session -- cargo test --locked -p obs-multistream-settings \
             --features native --test settings_launch -- --ignored --test-threads=1
+          /usr/bin/python3 -m unittest discover -s tests/settings -p 'test_*.py'
           /usr/bin/python3 tests/settings/native_transfer.py target/debug/obs-multistream-settings
           export OBS_TEST_RESULTS="$RUNNER_TEMP/appearance"
           tests/obs/run.sh appearance target/debug/obs-multistream-settings /tmp/results ko
