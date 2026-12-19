@@ -39,7 +39,7 @@ class ContinuousIntegration(unittest.TestCase):
         self.assertNotIn("gh release", content)
         for check in (
             'staging="$RUNNER_TEMP/staged-$profile"',
-            'scripts/package.py --profile "$profile" --output "$staging"',
+            '-m scripts.packaging.stage --profile "$profile" --output "$staging"',
             'tests/obs/load.py --check-abi "$staging/$module_path"',
             'plutil -lint "$contents/Info.plist"',
             "for binary in obs-multistream obs-multistream-settings",
@@ -52,14 +52,58 @@ class ContinuousIntegration(unittest.TestCase):
         for name in ("native", "tests"):
             with self.subTest(name=name):
                 content = (ROOT / ".github/workflows" / (name + ".yml")).read_text("utf-8")
-                for runner in ("ubuntu-latest", "windows-latest", "macos-latest"):
-                    self.assertIn("runner: " + runner, content)
-                self.assertIn("host: aarch64-apple-darwin", content)
+                for runner, target in (
+                    ("ubuntu-latest", "x86_64-unknown-linux-gnu"),
+                    ("ubuntu-26.04-arm", "aarch64-unknown-linux-gnu"),
+                    ("windows-latest", "x86_64-pc-windows-msvc"),
+                    ("windows-11-arm", "aarch64-pc-windows-msvc"),
+                    ("macos-latest", "aarch64-apple-darwin"),
+                ):
+                    self.assertRegex(content, rf"runner: {runner}\s+host: {target}\b")
                 self.assertNotIn("x86_64-apple-darwin", content)
                 self.assertIn("contents: read", content)
                 self.assertNotIn("pull_request_target:", content)
                 self.assertIn("persist-credentials: false", content)
                 self.assertRegex(content, r"actions/checkout@[a-f0-9]{40}\b")
+
+    def test_all_jobs_use_the_github_hosted_runner_matrix(self):
+        labels = {
+            "ubuntu-latest",
+            "ubuntu-26.04-arm",
+            "windows-latest",
+            "windows-11-arm",
+            "macos-latest",
+        }
+        for path in (ROOT / ".github/workflows").glob("*.yml"):
+            text = path.read_text("utf-8")
+            with self.subTest(workflow=path.name):
+                jobs = re.findall(r"^\s*runs-on:\s*(.+)$", text, re.MULTILINE)
+                self.assertTrue(jobs)
+                self.assertTrue(set(jobs) <= labels | {"${{ matrix.runner }}"})
+                if "${{ matrix.runner }}" in jobs:
+                    self.assertEqual(
+                        set(re.findall(r"^\s*- runner: (\S+)", text, re.MULTILINE)), labels
+                    )
+        for config in (ROOT / ".github").glob("actionlint.y*ml"):
+            self.assertNotIn("self-hosted-runner:", config.read_text("utf-8"))
+
+    def test_distribution_is_checked_before_upload_without_release_permissions(self):
+        content = (ROOT / ".github/workflows/native.yml").read_text("utf-8")
+        before, _, after = content.partition("uses: actions/upload-artifact@")
+        self.assertRegex(after, r"^[a-f0-9]{40}\b")
+        for action in (
+            "unittest discover -s tests/packaging",
+            "-m scripts.packaging --output",
+            "tests/packaging/verify.py",
+            "tests/packaging/windows.ps1",
+            "tests/packaging/macos.sh",
+            "github.event_name != 'pull_request'",
+        ):
+            with self.subTest(action=action):
+                self.assertIn(action, before)
+        self.assertIn("if-no-files-found: error", after)
+        self.assertIn("compression-level: 0", after)
+        self.assertNotIn("contents: write", content)
 
     def test_native_job_exercises_transport_and_native_boundaries(self):
         content = (ROOT / ".github/workflows/native.yml").read_text("utf-8")

@@ -13,7 +13,7 @@ libs=
 if [[ -n ${OBS_TEST_SYSROOT:-} ]]; then
     root+=(--ro-bind "$OBS_TEST_SYSROOT" /tmp/sysroot)
     path=/tmp/sysroot/usr/bin:$path
-    libs=/tmp/sysroot/usr/lib/x86_64-linux-gnu
+    libs=/tmp/sysroot/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)
 fi
 if [[ -n ${OBS_TEST_RESULTS:-} ]]; then
     mkdir -p -- "$OBS_TEST_RESULTS"

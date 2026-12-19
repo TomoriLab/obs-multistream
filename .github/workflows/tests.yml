@@ -29,24 +29,30 @@ jobs:
 
   test:
     name: Rust / ${{ matrix.host }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - runner: ubuntu-latest
             host: x86_64-unknown-linux-gnu
+          - runner: ubuntu-26.04-arm
+            host: aarch64-unknown-linux-gnu
           - runner: windows-latest
             host: x86_64-pc-windows-msvc
+          - runner: windows-11-arm
+            host: aarch64-pc-windows-msvc
           - runner: macos-latest
             host: aarch64-apple-darwin
     runs-on: ${{ matrix.runner }}
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.1-${{ matrix.host }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
       - name: Install Rust 1.100.1
-        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+        run: rustup toolchain install 1.100.1-${{ matrix.host }} --profile minimal --component rustfmt --component clippy
       - name: Verify native host
         shell: bash
         env:

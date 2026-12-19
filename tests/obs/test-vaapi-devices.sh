@@ -5,7 +5,7 @@ build=$(mktemp -d)
 trap 'rm -rf -- "$build"' EXIT
 if [[ -n ${OBS_TEST_SDK:-} ]]; then
     headers=("-I$OBS_TEST_SDK/include/obs")
-    libdir="$OBS_TEST_SDK/lib/x86_64-linux-gnu"
+    libdir="$OBS_TEST_SDK/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
     libs=("$libdir/libobs.so")
     export LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 else

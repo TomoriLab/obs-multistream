@@ -24,8 +24,14 @@ jobs:
           - runner: ubuntu-latest
             host: x86_64-unknown-linux-gnu
             python: python3
+          - runner: ubuntu-26.04-arm
+            host: aarch64-unknown-linux-gnu
+            python: python3
           - runner: windows-latest
             host: x86_64-pc-windows-msvc
+            python: python
+          - runner: windows-11-arm
+            host: aarch64-pc-windows-msvc
             python: python
           - runner: macos-latest
             host: aarch64-apple-darwin
@@ -35,6 +41,8 @@ jobs:
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
       PYTHON: ${{ matrix.python }}
+      RUSTUP_TOOLCHAIN: 1.100.1-${{ matrix.host }}
+      EXPECTED_HOST: ${{ matrix.host }}
       PYTHONDONTWRITEBYTECODE: "1"
     defaults:
       run:
@@ -44,15 +52,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify pinned Rust and native host
-        env:
-          EXPECTED_HOST: ${{ matrix.host }}
         run: |
-          rustup toolchain install 1.100.1 --profile minimal
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustc -vV
           rustc --version | grep -F "rustc 1.100.1 "
           test "$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')" = "$EXPECTED_HOST"
           cmake --version
           "$PYTHON" --version
+          "$PYTHON" -c 'from scripts.packaging.templates import machine_arch; import os; assert machine_arch() == os.environ["EXPECTED_HOST"].split("-")[0]'
+          if [[ "$RUNNER_OS" == Windows && "$RUNNER_ARCH" == ARM64 ]]; then
+            echo 'CMAKE_GENERATOR_PLATFORM=ARM64' >> "$GITHUB_ENV"
+          fi
       - name: Install Linux build and isolated keychain test dependencies
         if: runner.os == 'Linux'
         run: |
@@ -64,7 +74,15 @@ jobs:
             libpulse0 libjansson4 ffmpeg openssl libssl-dev libclang-dev \
             bubblewrap dbus-daemon gnome-keyring libglib2.0-bin jq \
             xvfb xauth xdotool python3-dbus python3-gi python3-pil imagemagick \
-            mesa-vulkan-drivers fonts-noto-cjk fonts-dejavu-core
+            mesa-vulkan-drivers fonts-noto-cjk fonts-dejavu-core \
+            dpkg-dev rpm rpm2cpio cpio makepkg pacman-package-manager fakeroot zstd libarchive-tools
+          if [[ "$RUNNER_ARCH" == ARM64 ]]; then
+            sudo apt-get install --no-install-recommends -y \
+              extra-cmake-modules libavformat-dev libavutil-dev libavcodec-dev libswscale-dev \
+              libswresample-dev zlib1g-dev uthash-dev libjansson-dev uuid-dev libdrm-dev libgl-dev \
+              wayland-protocols
+          fi
+          echo "OBS_MULTIARCH=$(dpkg-architecture -qDEB_HOST_MULTIARCH)" >> "$GITHUB_ENV"
       - name: Exercise Secret Service on a private bus
         if: runner.os == 'Linux'
         run: bash tests/credentials/linux-secret-service.sh
@@ -80,7 +98,9 @@ jobs:
           xcrun --sdk macosx -f metallib
           echo 'MACOSX_DEPLOYMENT_TARGET=13.0' >> "$GITHUB_ENV"
       - name: Test SDK verification and package layout
-        run: '"$PYTHON" -m unittest discover -s tests -p "test_*.py" -v'
+        run: |
+          "$PYTHON" -m unittest discover -s tests -p 'test_*.py' -v
+          "$PYTHON" -m unittest discover -s tests/packaging -p 'test_*.py' -v
       - name: Prepare OBS Studio 33.0.3 SDK
         run: |
           prefix=$("$PYTHON" scripts/prepare_obs_sdk.py --output "$RUNNER_TEMP/obs-sdk" | tr -d '\r')
@@ -100,7 +120,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           export OBS_TEST_SDK="$CMAKE_PREFIX_PATH"
-          export LD_LIBRARY_PATH="$OBS_TEST_SDK/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export LD_LIBRARY_PATH="$OBS_TEST_SDK/lib/$OBS_MULTIARCH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           cargo test --workspace --locked --features native
           SANITIZE=1 tests/obs/test-capture.sh
           tests/obs/test-dock.sh
@@ -126,7 +146,7 @@ jobs:
           set -eu
           case "$RUNNER_OS" in
             Linux)
-              export LD_LIBRARY_PATH="$CMAKE_PREFIX_PATH/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+              export LD_LIBRARY_PATH="$CMAKE_PREFIX_PATH/lib/$OBS_MULTIARCH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
               module_path="obs-multistream/obs-multistream.so"
               ;;
             Windows)
@@ -139,7 +159,7 @@ jobs:
               for prefix in "${prefixes[@]}"; do
                 test -n "$prefix" || continue
                 framework_paths+=("$prefix/Frameworks" "$prefix/lib")
-                library_paths+=("$prefix/lib")
+                library_paths+=("$prefix/Frameworks" "$prefix/lib")
               done
               DYLD_FRAMEWORK_PATH="$(IFS=:; printf '%s' "${framework_paths[*]}")"
               DYLD_LIBRARY_PATH="$(IFS=:; printf '%s' "${library_paths[*]}")"
@@ -151,7 +171,7 @@ jobs:
           for profile in debug release; do
             staging="$RUNNER_TEMP/staged-$profile"
             echo "Checking the $profile package on $RUNNER_OS"
-            "$PYTHON" scripts/package.py --profile "$profile" --output "$staging"
+            "$PYTHON" -m scripts.packaging.stage --profile "$profile" --output "$staging"
             "$PYTHON" tests/obs/load.py --check-abi "$staging/$module_path"
             if [[ "$RUNNER_OS" == macOS ]]; then
               contents="$staging/obs-multistream.plugin/Contents"
@@ -161,3 +181,32 @@ jobs:
               done
             fi
           done
+      - name: Generate installers, portable archive, notices and matching source
+        id: packages
+        run: |
+          cargo fetch --locked --target "$EXPECTED_HOST"
+          "$PYTHON" -m scripts.packaging --output "$RUNNER_TEMP/distribution"
+          version=$("$PYTHON" -c 'from scripts.packaging.templates import workspace_version; print(workspace_version())' | tr -d '\r')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Verify the packaged files, hashes and loader
+        run: |
+          "$PYTHON" tests/packaging/verify.py "$RUNNER_TEMP/distribution" "$RUNNER_TEMP/unpacked"
+      - name: Load the macOS bundle against the official OBS frameworks
+        if: runner.os == 'macOS'
+        run: bash tests/packaging/macos.sh "$RUNNER_TEMP/distribution" "$RUNNER_TEMP/unpacked"
+      - name: Exercise Windows installation, upgrade and removal on a disposable runner
+        if: runner.os == 'Windows' && runner.environment == 'github-hosted' && github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem -LiteralPath "$env:RUNNER_TEMP/distribution" -Filter '*-setup.exe'
+          if (@($setup).Count -ne 1) { throw "Expected a single Windows installer" }
+          ./tests/packaging/windows.ps1 -Installer $setup.FullName -Bundle "$env:RUNNER_TEMP/unpacked/obs-multistream"
+      - name: Upload verified packages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: obs-multistream-${{ steps.packages.outputs.version }}-${{ matrix.host }}
+          path: ${{ runner.temp }}/distribution/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

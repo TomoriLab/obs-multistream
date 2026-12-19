@@ -9,7 +9,12 @@ import subprocess
 import sys
 import tarfile
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.packaging.templates import machine_arch, values, workspace_version
+
 VERSION = "33.0.3"
+SDK_TARGETS = ("libobs", "obs-frontend-api")
 RELEASE = f"https://github.com/obsproject/obs-studio/releases/download/{VERSION}"
 SOURCES_SHA256 = "784879e4ce0c5cc69a34bb6ae0ed7f0a7c5fad59950ba04c3b43614f1df41a0c"
 UBUNTU_SHA256 = "5056f517efafcf720047fb3848e5c04398ddbd9caea548f5e2024ed32c97689a"
@@ -43,25 +48,44 @@ def download(path: Path, digest: str) -> None:
 
 
 def build_sdk(source: Path, prefix: Path, platform: str) -> list[Path]:
-    # OBS's own presets pin dependency archives, Qt, SDK and compiler selections.
-    macos = platform == "darwin"
-    preset = "macos" if macos else "windows-x64"
-    build = source / ("build_macos" if macos else "build_x64")
-    options = (
-        ["-DCMAKE_OSX_ARCHITECTURES=arm64", "-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO"]
-        if macos
-        else []
-    )
+    fields = values(workspace_version())
+    if platform == "linux":
+        build = source / "build_linux"
+        options = [
+            "-S",
+            source,
+            "-B",
+            build,
+            "-DCMAKE_BUILD_TYPE=Release",
+            # Keep this private SDK independent of the compiler and linker LTO plugins.
+            "-DHAS_INTERPROCEDURAL_OPTIMIZATION=OFF",
+            f"-DCMAKE_INSTALL_PREFIX={prefix}",
+            f"-DCMAKE_INSTALL_LIBDIR=lib/{fields['MULTIARCH']}",
+            "-DENABLE_PULSEAUDIO=OFF",
+            # The native shutdown test starts libobs with a private Wayland display.
+            "-DENABLE_WAYLAND=ON",
+        ]
+    elif platform == "darwin":
+        arch = "universal"
+        build = source / "build_macos"
+        options = [
+            "--preset",
+            "macos",
+            "-DCMAKE_OSX_ARCHITECTURES=arm64",
+            "-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO",
+        ]
+    else:
+        arch = fields["WINDOWS_ARCH"]
+        build = source / f"build_{arch}"
+        options = ["--preset", f"windows-{arch}"]
     run(
         "cmake",
-        "--preset",
-        preset,
+        *options,
         f"-DOBS_VERSION_OVERRIDE={VERSION}",
         "-DENABLE_CORE_MODULES=OFF",
         "-DENABLE_FRONTEND=OFF",
         "-DENABLE_SCRIPTING=OFF",
         "-DENABLE_BROWSER=OFF",
-        *options,
         cwd=source,
     )
     # The frontend API is configured before the optional OBS studio interface.
@@ -74,8 +98,7 @@ def build_sdk(source: Path, prefix: Path, platform: str) -> list[Path]:
         "--parallel",
         "3",
         "--target",
-        "libobs",
-        "obs-frontend-api",
+        *SDK_TARGETS,
     )
     run(
         "cmake",
@@ -89,23 +112,38 @@ def build_sdk(source: Path, prefix: Path, platform: str) -> list[Path]:
         prefix,
     )
 
-    arch = "universal" if macos else "x64"
+    if platform == "linux":
+        # Missing exports would allow find_package to pick up a different system OBS.
+        for target in SDK_TARGETS:
+            config = prefix / "lib" / fields["MULTIARCH"] / "cmake" / target / f"{target}Config.cmake"
+            if not config.is_file():
+                raise ValueError(f"missing OBS SDK export: {config}")
+        return [prefix]
+
     dependencies = sorted(p for p in (source / ".deps").glob(f"obs-deps-*-{arch}") if p.is_dir())
-    if len(dependencies) != 2:
+    qt_count = sum(path.name.startswith("obs-deps-qt6-") for path in dependencies)
+    if len(dependencies) != 2 or qt_count != 1:
         raise ValueError(f"missing OBS dependencies or Qt in {source / '.deps'}")
-    return [prefix, prefix / "Frameworks", *dependencies] if macos else [prefix, *dependencies]
+    return (
+        [prefix, prefix / "Frameworks", *dependencies]
+        if platform == "darwin"
+        else [prefix, *dependencies]
+    )
 
 
 def prepare(directory: Path) -> list[Path]:
+    arch = machine_arch()
+    if sys.platform not in ("linux", "darwin", "win32") or (
+        sys.platform == "darwin" and arch != "aarch64"
+    ):
+        raise ValueError(f"unsupported host: {sys.platform} {arch}")
     directory.mkdir(parents=True, exist_ok=False)
-    if sys.platform == "linux":
+    if sys.platform == "linux" and arch == "x86_64":
         # The official Ubuntu package contains headers and relocatable CMake targets.
         package = directory / f"OBS-Studio-{VERSION}-Ubuntu-26.04-x86_64.deb"
         download(package, UBUNTU_SHA256)
         run("dpkg-deb", "--extract", package, directory / "sdk")
         return [directory / "sdk" / "usr" / "local"]
-    if sys.platform not in ("darwin", "win32"):
-        raise ValueError(f"unsupported host: {sys.platform}")
 
     archive = directory / f"OBS-Studio-{VERSION}-Sources.tar.gz"
     download(archive, SOURCES_SHA256)
