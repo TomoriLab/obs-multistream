@@ -47,6 +47,12 @@ fn main() -> Result<(), Box<dyn Error>> {
             // would discard the C++ runtime before seeing the bridge's references.
             println!("cargo::rustc-link-arg=-lstdc++");
             println!("cargo::rustc-link-arg=-ldl");
+            if env::var("CARGO_CFG_TARGET_ARCH")? == "aarch64" {
+                // GCC provides the bridge's out-of-line atomic helpers in libgcc.a.
+                println!("cargo::rustc-link-arg=-lgcc");
+            }
+            // Catch missing runtime symbols before OBS tries to load the shared module.
+            println!("cargo::rustc-link-arg-cdylib=-Wl,-z,defs");
         }
         "macos" => println!("cargo::rustc-link-lib=c++"),
         _ => {}
