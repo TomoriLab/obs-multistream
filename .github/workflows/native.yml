@@ -80,7 +80,7 @@ jobs:
             sudo apt-get install --no-install-recommends -y \
               extra-cmake-modules libavformat-dev libavutil-dev libavcodec-dev libswscale-dev \
               libswresample-dev zlib1g-dev uthash-dev libjansson-dev uuid-dev libdrm-dev libgl-dev \
-              wayland-protocols
+              libegl-dev libglib2.0-dev libxcb-xinput-dev wayland-protocols
           fi
           echo "OBS_MULTIARCH=$(dpkg-architecture -qDEB_HOST_MULTIARCH)" >> "$GITHUB_ENV"
       - name: Exercise Secret Service on a private bus
