@@ -6,7 +6,7 @@ OBS Multistream은 OBS Studio에서 여러 RTMP·RTMPS·SRT 서버로 동시에 
 
 **개발 버전 0.1.0** · OBS Studio 33.0.3 · Rust 1.100.1 · Apache-2.0
 
-GitHub Actions에서 Windows x64, macOS Apple Silicon, Linux x86_64용 네이티브 모듈을 빌드하고 OBS 33 ABI를 검사한다. 실제 송출 시험은 Linux에서 OBS와 NVIDIA NVENC를 사용해 로컬 수신기로 진행했다. 운영체제별 확인 범위와 장시간 시험 결과는 [검증 기록](verification.ko.md)을 참조한다.
+[Native builds](https://github.com/TomoriLab/obs-multistream/actions/workflows/native.yml)에서 Windows x64·ARM64, Linux x86_64·AArch64, macOS Apple Silicon에 맞는 아티팩트를 내려받는다. Windows 설치 프로그램, macOS PKG, DEB, RPM, Arch 패키지와 수동 설치용 압축본은 [설치 안내](build.ko.md)를 참고한다. 실제 송출 시험은 Linux에서 OBS와 NVIDIA NVENC를 사용해 로컬 수신기로 진행했다. 운영체제별 확인 범위와 장시간 시험 결과는 [검증 기록](verification.ko.md)을 참조한다.
 
 ## 사용하기
 
@@ -24,14 +24,14 @@ OBS 도크는 Qt 위젯이다. 상세 설정은 별도 [GPUI](https://gpui.rs/) 
 
 ## 빌드와 실행
 
-Rustup, CMake 3.24 이상, C++20 컴파일러와 대상 OBS에 맞는 libobs·obs-frontend-api·Qt 6 개발 파일이 필요하다. [플랫폼별 준비 절차](build.ko.md)에 GPUI 요구사항과 SDK 준비 방법이 있다.
+Rustup, Python 3.12 이상, CMake 3.24 이상, C++20 컴파일러와 대상 OBS에 맞는 libobs·obs-frontend-api·Qt 6 개발 파일이 필요하다. OBS SDK를 소스로 빌드할 때는 CMake 3.28 이상을 사용한다. [플랫폼별 준비 절차](build.ko.md)에 GPUI 요구사항과 SDK 준비 방법이 있다.
 
 ```sh
 cargo native-release
-python3 scripts/package.py --output target/staged
+python3 -m scripts.packaging.stage --output target/staged
 ```
 
-`target/staged`는 새 경로여야 한다. Linux에서는 이 디렉터리 안의 `obs-multistream/` 전체를 OBS의 사용자 플러그인 폴더에 넣는다. 모듈과 설정 실행 파일을 같은 폴더에 둔다. 빌드와 패키징 명령은 기존 OBS 설치를 변경하지 않는다.
+설치 패키지와 대응 소스를 만들려면 [필요한 도구](build.ko.md#소스-빌드)를 준비하고 깨끗한 Git 작업 트리에서 `python3 -m scripts.packaging --output target/packages/current`를 실행한다. `target/staged`는 새 경로여야 한다. Linux에서는 이 디렉터리 안의 `obs-multistream/` 전체를 OBS의 사용자 플러그인 폴더에 넣는다. 모듈과 설정 실행 파일을 같은 폴더에 둔다. 빌드와 패키징 명령은 기존 OBS 설치를 변경하지 않는다.
 
 Linux에서 송출이나 인증 없이 화면만 확인하려면 다음 명령을 실행한다.
 

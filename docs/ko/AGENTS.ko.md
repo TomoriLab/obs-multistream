@@ -20,6 +20,8 @@ OBS 내장 제어는 최소 Qt 도크로 유지하고 상세 설정에는 별도
 
 테스트 코드, 회귀 재현용 스크립트와 픽스처는 모두 저장소 루트의 `tests/` 아래에 둔다. `tests/<도메인>/`에 테스트를 작성하고 크레이트 매니페스트의 `[[test]]`로 연결한다. 비공개 구현 테스트는 `#[cfg(test)]`와 `#[path]`로 루트 테스트 파일만 참조한다. 운영 코드 안에는 테스트 본문을 작성하지 않는다. `python3 tests/policy/workspace.py`로 위치와 패키지 메타데이터를 확인한다.
 
+배포 메타데이터와 템플릿은 `packaging/{debian,rpm,arch,macos,windows}/`와 `packaging/manifest.toml`에 둔다. 생성 코드는 `scripts/packaging/`, 검증 코드는 `tests/packaging/`에 둔다. 다섯 대상 모두 GitHub 호스팅 러너에서 빌드하고 검증한다. macOS는 Apple Silicon만 지원하고 Windows와 Linux는 x86_64와 AArch64를 지원한다.
+
 Rust 1.100.1과 Edition 2024를 기준으로 한다. 새 크레이트는 루트의 버전, Rust 버전, 에디션과 Apache-2.0 라이선스를 상속한다.
 
 도메인 안에서 비즈니스 규칙은 `domain/`, 유스케이스는 `application/`에 둔다. 연동은 `obs/`, `keychain/`, `storage/`, `ipc/`처럼 역할별로 이름을 정한다. GUI는 `presentation/`에 둔다.

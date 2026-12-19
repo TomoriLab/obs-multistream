@@ -65,6 +65,8 @@ v1 uses hardware for video encoding. AAC audio encoding, packet processing, and 
 | Linux x86_64 | NVENC, Intel Quick Sync, Intel and AMD [VAAPI](https://github.com/obsproject/obs-studio/blob/33.0.3/plugins/obs-ffmpeg/obs-ffmpeg-vaapi.c#L1207-L1237) | Verify render device access, encoding capability, and actual sessions. Exclude decode-only devices. |
 | macOS Apple Silicon arm64 | [VideoToolbox](https://github.com/obsproject/obs-studio/blob/33.0.3/plugins/mac-videotoolbox/encoder.c#L518-L525) | Verify hardware usage and CBR behavior in the actual session. |
 
+Windows ARM64 and Linux AArch64 builds use the same discovery logic. They require an H.264 hardware encoder exposed by the native OBS build. Package availability does not guarantee that a particular device or driver can encode. Test each combination on the intended machine.
+
 ### Graphics Device Selection
 
 Select a GPU model from the **GPU** dropdown in the [GPUI encoding view](../screenshots/gpu-menu-en.png). The default **Automatic** option lets the encoder choose its own device. Selecting a specific model while in automatic hardware mode also selects that model's backend. When a backend is already specified, only compatible devices appear. **Refresh** preserves unsaved edits.

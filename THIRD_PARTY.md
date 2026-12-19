@@ -8,7 +8,9 @@ Original OBS Multistream sources are licensed under the Apache License, Version 
 * The dock uses the host's dynamically linked Qt 6 Widgets, Gui, Network and Core libraries. Review the [Qt terms](https://www.qt.io/licensing/open-source-lgpl-obligations) for the selected build. The plugin staging step does not redistribute the host's Qt or OBS libraries.
 * The separate native settings executable uses [Zed GPUI](https://github.com/zed-industries/gpui), Apache-2.0. Review all platform-specific runtime dependencies selected by Cargo.lock before redistribution.
 
-A local build or staging directory is for validation. Before publishing a binary, generate notices for the actual target and features, include applicable licenses and source access, and review the release package. This document does not replace the license texts.
+The [distribution generator](https://github.com/TomoriLab/obs-multistream/blob/main/scripts/packaging/distribute.py) includes the original Apache license, [GPLv3 text](https://github.com/TomoriLab/obs-multistream/blob/main/LICENSES/GPL-3.0.txt), `THIRD_PARTY_LICENSES.txt` and `SOURCE.txt`. The last file identifies the exact source revision. Each workflow artifact includes its source archive and build scripts alongside the installers. The original project source keeps its Apache-2.0 license.
+
+The [notice generator](https://github.com/TomoriLab/obs-multistream/blob/main/scripts/packaging/notices.py) uses the locked runtime graph of the plugin and the GPUI application for the target architecture. [Supplemental texts and provenance](https://github.com/TomoriLab/obs-multistream/blob/main/LICENSES/rust/sources.toml) cover licenses missing from crate archives. The records explicitly identify standard license texts for `seahash`, `pathfinder_geometry` and selected `objc2` packages. Review these exceptions and the terms of the actual host libraries before redistribution. A development staging directory contains only the project's baseline notices.
 
 ## Service names
 

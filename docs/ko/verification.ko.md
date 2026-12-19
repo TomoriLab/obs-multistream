@@ -11,12 +11,13 @@
 | 대상 | 확인한 범위 | 남은 확인 |
 | --- | --- | --- |
 | Linux x86_64 | Ubuntu 26.04, OBS 33.0.3 SDK와 Qt 6.10.2로 릴리스 빌드. Debian forky/sid의 OBS 33.0.3, Qt 6.11.2와 FFmpeg 9.1로 로드·수신·디코딩 | 실서비스 계정, 실제 게임과 복합 장면, 장시간 외부 회선, 여러 GPU와 VAAPI 실기 |
-| Windows x64 MSVC | 네이티브 디버그·릴리스 빌드, GPUI 설정 시험, 패키지의 DLL 로드와 내보낸 기호, OBS 33 ABI 확인 | 실제 OBS 실행, Credential Manager 접근, D3D11 렌더링, NVENC·QSV·AMF, 서명 |
-| macOS Apple Silicon | Metal 도구로 네이티브 디버그·릴리스 빌드, 설정 시험, 실행 파일 두 개의 arm64 아키텍처와 Info.plist 확인, 모듈 로드와 OBS 33 ABI 검사 | 실제 OBS 실행, Keychain 접근, Metal 렌더링, VideoToolbox, 서명과 공증 |
+| Linux AArch64 | GitHub 호스팅 러너에서 네이티브 [Rust 시험](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233644/job/155772700261)과 [패키징 시험 65개](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700328) 통과. Ubuntu 26.04 ARM64 가상 머신에서 의존성 목록을 수정한 뒤 OBS SDK와 Qt 브리지 빌드 확인 | ARM 장비에서 OBS 실행, 패키지 관리자로 설치, 하드웨어 인코딩 |
+| Windows x64·ARM64 MSVC | 두 아키텍처에서 네이티브 디버그·릴리스 빌드, GPUI 설정 시험, DLL 로드, OBS 33 ABI와 [설치 프로그램 검사](../../tests/packaging/windows.ps1) | 실제 OBS 실행, Credential Manager 접근, D3D11 렌더링, NVENC·QSV·AMF, Authenticode 서명 |
+| macOS Apple Silicon | 네이티브 빌드, 설정 시험, arm64 Mach-O 번들과 설정 앱, Info.plist, 임시 서명, 사용자별 PKG 설치, 공식 OBS 33.0.3 프레임워크로 번들 로드 | 실제 OBS 실행, Keychain 접근, Metal 렌더링, VideoToolbox, Developer ID 서명과 공증 |
 
 Linux 장비는 Core i9-14900K, 논리 CPU 32개, GeForce RTX 5080과 드라이버 620.85.02다. 가상 디스플레이에서 장면은 Mesa 소프트웨어 렌더러로 처리하고 H.264는 실제 NVENC로 인코딩했다. 데스크톱에서 GPU로 장면까지 합성할 때와 CPU 사용률이 달라질 수 있다.
 
-| 검증한 Linux 릴리스 파일 | SHA-256 |
+| 장시간 시험에 사용한 Linux 파일 | SHA-256 |
 | --- | --- |
 | `obs-multistream.so` | `9d705b1d40169edd2694cc79a8d388d864136b5ded176f5b978856cd23b1a04b` |
 | `obs-multistream-settings` | `7234cc77c7120588f6d630f8d0089529ae5e3fffbf81bbe83164b40e3cc7d9f6` |
@@ -29,16 +30,40 @@ Ubuntu 26.04에서 네트워크를 차단하고 [d220012 소스](https://github.
 
 ### GitHub Actions 네이티브 빌드
 
-[네이티브 빌드](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776557)에서 [b94ae9f](https://github.com/TomoriLab/obs-multistream/commit/b94ae9ffe91c5883f3b62cd66473bfdc122009c8)의 OBS 플러그인과 GPUI 설정 앱을 세 운영체제에서 각각 컴파일했다. 각 러너에서 디버그와 릴리스 패키지를 따로 구성했다. [ABI 검사](../../tests/obs/load.py)로 두 패키지의 모듈을 각각 열어 플러그인 이름과 API 버전을 읽고 필수 기호를 확인했다. OBS를 직접 실행한 통합 시험은 Linux에서 진행했다. Windows와 macOS 러너에서는 `obs_module_load`를 호출하지 않았다.
+[네이티브 워크플로](../../.github/workflows/native.yml)는 GitHub 호스팅 러너 5종에서 실행한다. 디버그와 릴리스 빌드에 [ABI 시험](../../tests/obs/load.py)을 적용하고 업로드 전에 [패키지](../../tests/packaging/)를 검증한다. 설치할 커밋의 실행 결과를 확인한다. ABI 시험은 모듈을 열어 플러그인 이름과 API 버전을 읽고 필수 기호를 확인한다. Windows와 macOS에서는 `obs_module_load`를 호출하지 않는다.
+
+[5ee1dcf](https://github.com/TomoriLab/obs-multistream/commit/5ee1dcfc082448a39b3ae67b3bc41131c5cd3e7e)에서 [Windows x64](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700372)와 [Windows ARM64](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700242)는 설치, 파일과 권한 검사, 재설치, 정션 거부, 제거와 기존 파일 보호 시험을 통과했다. [macOS 러너](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700358)는 홈 디렉터리에 PKG를 설치하고 NSBundle로 설치된 번들을 열었다. [Linux x86_64 러너](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700064)는 DEB·RPM·Arch 패키지의 파일을 수동 설치용 압축본과 대조했다.
+
+Windows 플러그인이 OBS와 Qt의 DLL 6개에서 참조하는 기호는 아키텍처별로 669개였다. [공식 OBS 33.0.3 Windows ZIP](https://github.com/obsproject/obs-studio/releases/tag/33.0.3)의 x64·ARM64 DLL에 해당 기호가 모두 있었다. 설정 앱은 이 DLL들을 직접 참조하지 않았다. SDK 로드 시험과 별도로 바이너리를 정적 분석한 결과다.
+
+### Linux 배포판별 설치 검사
+
+- Linux ARM64 작업은 고정한 버전의 소스로 SDK를 빌드한다. 첫 [CMake 오류](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700328)의 원인은 EGL 개발 파일 누락이었다. 수정한 목록으로 Ubuntu 26.04의 x86_64 환경과 ARM64 가상 머신에서 SDK를 소스부터 빌드했다. 두 환경 모두 브리지, 도크, 캡처, 종료와 장치 시험을 통과했다.
+- `5ee1dcf`의 ARM64 패키지도 따로 확인했다. Rust 1.100.1로 정적 라이브러리와 GPUI 실행 파일을 교차 컴파일한 뒤 ARM64 가상 머신에서 네이티브 Qt 브리지와 OBS SDK를 링크했다. DEB·RPM·Arch 패키지와 TAR.GZ를 만들고 각 시스템 패키지에서 모듈을 불러왔다. [패키지 검증 도구](../../tests/packaging/verify.py)로 설치 파일과 소스를 대조했다. 이 로컬 시험은 GitHub 러너의 Cargo 빌드와 링크 절차가 다르다.
+- ARM64 패키지 검사 중 RPM 6.0.1이 성공 코드를 반환하면서도 데이터베이스 오류를 표준 오류로 출력했다. [RPM 생성기](../../scripts/packaging/rpm.py)는 이제 임시 디렉터리에 `_dbpath`를 지정한다. 조회할 때도 별도 임시 데이터베이스를 사용한다. Ubuntu ARM64의 RPM 6.0.1과 Debian x86_64의 RPM 6.1.0에서 패키지, 모듈 로드와 데이터베이스 격리 시험이 통과했다.
+
+아래 배포판별 시험은 x86_64에서 진행했다.
+
+- Debian에서 APT 모의 설치로 의존성을 확인했다. 패키지 데이터베이스를 복사한 격리 환경에서 내려받은 DEB를 dpkg로 설치하고 재설치·검증·제거했다. 별도 마운트 네임스페이스의 시스템 경로에 DEB를 풀었을 때 OBS 33.0.3이 모듈을 찾아 도크를 초기화하고 정상 종료했다.
+- 격리한 Ubuntu 26.04에서 `/usr/local`에 설치된 공식 OBS 33.0.3이 사용자 데이터 경로에 푼 TAR.GZ의 플러그인을 불러왔다. 도크를 초기화하고 정상 종료했다.
+- 내려받은 Linux 수동 설치용 압축본으로 설정 앱을 따로 시험했다. 한국어·영어·일본어 모두 CUDA 장치 선택을 저장하고 설정 앱을 강제 종료한 뒤 다시 열었을 때 선택이 유지됐다. 매번 설정 앱과 OBS가 정상 종료했다.
+- 격리한 Arch Linux와 OBS 33.0.3에서 pacman 설치, 파일 검사, 모듈 로드와 제거를 확인했다.
+- 초기 RPM은 OBS 33.0.3을 요구했다. RPM의 최소 버전을 조정한 뒤 openSUSE Tumbleweed와 OBS 33.0.1에서 의존성 검사, 설치, `rpm -V`, 모듈 탐색, 도크 초기화, 정상 종료와 제거를 확인했다. 해당 배포판의 OBS가 시험용 프로필에 필요한 인코더를 찾지 못해 송출은 시험하지 않았다. Fedora 45에서 제공하는 OBS 32는 지원하는 ABI 범위를 벗어난다.
+
+### Linux x86_64 패키지 송출 시험
+
+[5ee1dcf 아티팩트](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/artifacts/17309220737)는 [로컬 송출 시험](../../tests/obs/loopback.py)의 `shared-all`, `shared-main`, `encrypted`, `bad-cert`, `cancel`, `platforms`를 통과했다. 패키지에 포함된 모듈의 SHA-256은 `d35e8e88244d6ef6b31a9185416f738c739766af8130710d8092830365282ece`다. 아래 장시간 시험에서는 보고서 첫머리에 기재한 이전 빌드를 사용했다.
+
+[장애 격리 시험](../../tests/obs/isolation.py)에서는 한 번에 한 송출지씩 60초간 대역폭을 제한한 뒤 20초간 통신을 차단했다. 해당 송출지만 독립적으로 멈췄고 다시 시작할 수 있었다. 수신한 영상 20개가 모두 디코딩됐다. 정상 송출지와 기본 방송을 짝지어 비교한 7개 구간에서 정상 송출지에만 빠지거나 중복된 영상 표식은 없었다. 이 패키지 시험을 재현하려면 아래 격리 시험의 옵션을 `--seconds 60 --blackout 20 --markers`로 바꾼다.
 
 ## 자동화 시험
 
 - Rust 1.100.1에서 `cargo fmt-check`, `cargo lint`와 네이티브 전체 대상 Clippy가 통과했다. `cargo test-all`과 `cargo test-release`는 각각 272개, 네이티브 디버그와 릴리스는 각각 308개를 통과했다. 같은 시험을 빌드별로 반복한 수치다.
 - 환경 의존 시험은 기본 3개와 네이티브 추가 2개로 나눴다. [RTMP·TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), [설정 창과 부모 프로세스](../../tests/settings/launch.rs), [GPUI 입력과 저장](../../tests/settings/native_ipc.rs)을 각각 격리해서 실행했다.
 - Qt 도크, 이름 조회, CUDA와 VAAPI 장치 열거, [인코딩 콜백 수명](../../tests/obs/test-capture.sh)을 확인했다. 콜백은 AddressSanitizer와 UndefinedBehaviorSanitizer를 켜고 실행했다. Linux 자격 증명 시험은 임시 D-Bus와 GNOME Keyring을 사용한다.
-- `python3 -B -m unittest discover`로 패키징·SDK·Git 제외 규칙·워크플로·문서 시험 24개, OBS 측정 도구 시험 122개와 [파일 대화상자와 IPC 시험](../../tests/settings/test_native_transfer.py) 6개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
+- `python3 -B -m unittest discover`로 [패키징 시험](../../tests/packaging/) 66개, SDK·Git 제외 규칙·워크플로·문서 시험 27개, OBS 측정 도구 시험 122개와 [파일 대화상자와 IPC 시험](../../tests/settings/test_native_transfer.py) 6개를 통과했다. [플랫폼별 인코더 추적](../../tests/obs/test_platform_media.py)은 서로 다른 송출지의 설정이 로그 순서 때문에 뒤바뀌지 않는지도 확인한다.
 - 번역은 언어당 478개 문구와 총 72개 PO 파일을 확인했다. 실제 OBS에서 한국어·영어·일본어로 GPU 선택과 저장, 설정 창 강제 종료와 재실행, 선택 복원과 정상 종료를 확인했다.
-- [Rust 도메인 시험](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776486)은 Linux, Windows와 Apple Silicon에서 통과했다. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776522)의 네 분석 항목 모두 경고가 0건이었다. 네 워크플로는 `actionlint`로 검사했다. [Dependency Review](security.ko.md#dependency-review)는 풀 리퀘스트에서만 실행되므로 이번 푸시에서는 실행되지 않았다.
+- [Rust 도메인 시험](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233644)은 다섯 대상 모두에서 통과했다. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233660)의 네 분석 항목 모두 경고가 0건이었다. 로컬 `actionlint` 1.7.12에서는 [GitHub의 Ubuntu 26.04 ARM64 러너](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)를 알 수 없는 레이블로 판단한 경고 한 종류만 제외했다. [Dependency Review](security.ko.md#dependency-review)는 풀 리퀘스트에서만 실행되므로 이번 푸시에서는 실행되지 않았다.
 
 [FLV 시계](../../tests/encoding/flv.rs)와 [RTMP 수신기](../../tests/rtmp/protocol.rs) 시험에는 24비트 확장 시각 필드가 필요한 지점, 8시간 지점과 32비트 값이 순환하는 지점의 시각을 넣었다. 수신기가 여러 조각으로 나뉜 영상 메시지를 재조립한 뒤 FLV 태그의 시각을 확인했다. 실제 경과 시간은 장시간 시험에서 따로 측정한다.
 
@@ -171,6 +196,7 @@ cargo test --workspace --locked --release --features native
 python3 tests/policy/workspace.py
 python3 scripts/sync_i18n.py --check
 python3 -B -m unittest discover -s tests -p 'test_*.py'
+python3 -B -m unittest discover -s tests/packaging -p 'test_*.py'
 python3 -B -m unittest discover -s tests/obs -p 'test_*.py'
 /usr/bin/python3 -B -m unittest discover -s tests/settings -p 'test_*.py'
 ```

@@ -8,7 +8,9 @@ OBS Multistream의 자체 소스에는 Apache License 2.0을 적용한다. 원�
 * 도크는 호스트의 Qt 6 Widgets, Gui, Network와 Core 라이브러리를 동적으로 링크한다. 빌드에 적용되는 [Qt 사용 조건](https://www.qt.io/licensing/open-source-lgpl-obligations)을 확인한다. 패키지 준비 과정에서는 호스트의 Qt와 OBS 라이브러리를 함께 배포하지 않는다.
 * 별도 네이티브 설정 실행 파일은 Apache-2.0을 적용한 [Zed GPUI](https://github.com/zed-industries/gpui)를 사용한다. 재배포 전에 Cargo.lock에서 선택한 대상 운영체제별 런타임 의존성을 모두 검토한다.
 
-로컬 빌드와 패키지 준비 디렉터리는 검증용이다. 바이너리를 공개하기 전에 실제 대상과 빌드 기능에 맞게 고지를 작성한다. 필요한 라이선스와 소스를 구할 방법을 포함하고 배포 패키지를 검토한다. 각 라이선스의 원문도 함께 확인한다.
+[배포 파일 생성기](https://github.com/TomoriLab/obs-multistream/blob/main/scripts/packaging/distribute.py)는 원본 Apache 라이선스, [GPLv3 원문](https://github.com/TomoriLab/obs-multistream/blob/main/LICENSES/GPL-3.0.txt), `THIRD_PARTY_LICENSES.txt`와 `SOURCE.txt`를 포함한다. `SOURCE.txt`에는 정확한 소스 커밋이 기록된다. 각 워크플로 아티팩트에는 설치 파일과 함께 소스 코드와 빌드 스크립트를 묶은 압축본이 들어 있다. 프로젝트 원본 소스의 라이선스는 Apache-2.0을 유지한다.
+
+[고지 생성기](https://github.com/TomoriLab/obs-multistream/blob/main/scripts/packaging/notices.py)는 대상 아키텍처의 플러그인과 GPUI 앱이 실행할 때 사용하는 의존성을 잠금 파일 기준으로 선별한다. 크레이트 압축본에 없는 라이선스는 [보충 원문과 출처](https://github.com/TomoriLab/obs-multistream/blob/main/LICENSES/rust/sources.toml)에 기록한다. `seahash`, `pathfinder_geometry`와 일부 `objc2` 패키지에 표준 라이선스 원문을 사용한 경우를 명시했다. 재배포 전에는 이 예외와 실제 호스트 라이브러리의 조건을 확인한다. 개발용 배치 디렉터리에는 프로젝트의 기본 고지만 포함된다.
 
 ## 서비스 이름
 

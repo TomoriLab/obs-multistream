@@ -11,12 +11,13 @@ Tests ran on December 18–19, 2026, Korea Standard Time. Network tests used a p
 | Platform | Verified locally or on GitHub Actions | Still to verify |
 | --- | --- | --- |
 | Linux x86_64 | Release build on Ubuntu 26.04 with the OBS 33.0.3 SDK and Qt 6.10.2. Module loading, reception and decoding on Debian forky/sid with OBS 33.0.3, Qt 6.11.2 and FFmpeg 9.1. | Production accounts, complex game scenes, sustained WAN streaming, multi-GPU setups and physical VAAPI devices |
-| Windows x64 MSVC | Native debug and release builds, GPUI settings tests, staged DLL, exported symbols and OBS 33 ABI | Running OBS on Windows, Credential Manager access, D3D11 rendering, NVENC, QSV, AMF and signing |
-| macOS on Apple Silicon | Native debug and release builds with the Metal toolchain, settings tests, arm64 checks on both binaries, Info.plist validation, module loading and OBS 33 ABI | Running OBS on Apple Silicon, Keychain access, Metal rendering, VideoToolbox, signing and notarization |
+| Linux AArch64 | Native [Rust tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233644/job/155772700261) and [65 packaging tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700328) on the hosted runner. The Ubuntu 26.04 ARM64 virtual machine also built the OBS SDK and Qt bridge with the updated dependency list. | Running OBS, package manager installation and hardware encoding on an ARM device |
+| Windows x64 and ARM64 MSVC | Native debug and release builds, GPUI settings tests, DLL loading, OBS 33 ABI and [installer checks](../../tests/packaging/windows.ps1) on both architectures | Running OBS, Credential Manager access, D3D11 rendering, NVENC, QSV, AMF and Authenticode signing |
+| macOS on Apple Silicon | Native builds, settings tests, arm64 Mach-O bundle, helper, Info.plist, ad hoc signatures, per-user PKG installation and loading against the official OBS 33.0.3 frameworks | Running OBS, Keychain access, Metal rendering, VideoToolbox, Developer ID signing and notarization |
 
 The Linux machine has an Intel Core i9-14900K with 32 logical CPUs and a GeForce RTX 5080 with driver 620.85.02. OBS rendered synthetic scenes with Mesa software rendering on a virtual display and encoded H.264 on the physical NVENC device. CPU usage may differ from a desktop with GPU compositing.
 
-| Linux release artifact under test | SHA-256 |
+| Linux artifact used for the endurance tests | SHA-256 |
 | --- | --- |
 | `obs-multistream.so` | `9d705b1d40169edd2694cc79a8d388d864136b5ded176f5b978856cd23b1a04b` |
 | `obs-multistream-settings` | `7234cc77c7120588f6d630f8d0089529ae5e3fffbf81bbe83164b40e3cc7d9f6` |
@@ -29,16 +30,40 @@ Two further clean builds with the same disposable [`CONST_RANDOM_SEED`](https://
 
 ### Native builds on GitHub Actions
 
-[Native builds](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776557) compiled the OBS plugin and the GPUI application for all three targets at [b94ae9f](https://github.com/TomoriLab/obs-multistream/commit/b94ae9ffe91c5883f3b62cd66473bfdc122009c8). Each runner staged separate debug and release packages and ran the [ABI check](../../tests/obs/load.py) on both. The check opens the binary, reads the plugin name and API version and resolves the required symbols. Only the Linux integration tests launched a full OBS instance. The Windows and macOS runners did not invoke `obs_module_load`.
+The [native workflow](../../.github/workflows/native.yml) targets five GitHub-hosted machines. It checks debug and release binaries with the [ABI test](../../tests/obs/load.py) and verifies [packages](../../tests/packaging/) before upload. Check the run for the exact commit being installed. The ABI test opens the binary, reads the plugin name and API version and resolves the required symbols. Windows and macOS checks do not call `obs_module_load`.
+
+At [5ee1dcf](https://github.com/TomoriLab/obs-multistream/commit/5ee1dcfc082448a39b3ae67b3bc41131c5cd3e7e), [Windows x64](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700372) and [Windows ARM64](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700242) passed installation, payload and permission checks, reinstallation, junction refusal, removal and protection of unmanaged files. The [macOS job](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700358) installed the PKG in the runner's home and loaded the installed bundle through NSBundle. The [Linux x86_64 job](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700064) compared the DEB, RPM and Arch payloads with the portable archive.
+
+For each Windows architecture, the plugin imported 669 symbols from the six OBS and Qt DLLs. The [official OBS 33.0.3 Windows ZIPs](https://github.com/obsproject/obs-studio/releases/tag/33.0.3) exported all 669 on the matching architecture. The settings executable had no direct imports from those DLLs. This static comparison supplements the SDK loader tests.
+
+### Linux package checks
+
+- The Linux ARM64 job builds the SDK from the pinned source. Its initial [CMake failure](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/job/155772700328) identified missing EGL development files. With the updated package list, clean Ubuntu 26.04 environments on x86_64 and emulated ARM64 built the SDK from source. Both passed the bridge, dock, capture, stop and device tests.
+- For a separate ARM64 package check at `5ee1dcf`, Rust 1.100.1 cross-compiled the static library and GPUI executable. The ARM64 virtual machine linked the module with the native Qt bridge and OBS SDK. It built a DEB, RPM, Arch package and TAR.GZ and loaded the module from each system package. The [package verifier](../../tests/packaging/verify.py) checked the payloads and source. This local check used a different link step from the hosted Cargo build.
+- During the ARM64 package check, RPM 6.0.1 reported database errors on stderr while returning success. The [RPM builder](../../scripts/packaging/rpm.py) now sets `_dbpath` inside its temporary directory. Queries use a separate temporary database. The package, loader and database isolation checks passed on Ubuntu ARM64 with RPM 6.0.1 and on Debian x86_64 with RPM 6.1.0.
+
+The following distribution checks ran on x86_64.
+
+- On Debian, APT resolved the DEB in simulation. With a private copy of the package database, dpkg installed, reinstalled, verified and removed the downloaded DEB. OBS 33.0.3 loaded its files at their system paths in a private mount namespace, initialized the dock and exited cleanly.
+- In an isolated Ubuntu 26.04 installation, the official OBS 33.0.3 package in `/usr/local` loaded the TAR.GZ plugin from the user data directory. The dock started and OBS shut down cleanly.
+- In a separate test of the downloaded Linux archive, the native settings app saved the selected CUDA device and restored it after a forced helper restart in English, Korean and Japanese. Each run closed both the settings app and OBS cleanly.
+- An isolated Arch Linux installation with OBS 33.0.3 passed a pacman install, file checks, module loading and removal.
+- The original RPM required OBS 33.0.3. On openSUSE Tumbleweed with OBS 33.0.1, the revised RPM passed dependency checks, installation, `rpm -V`, module discovery, dock initialization, clean shutdown and removal. The stock OBS build reported missing encoders in the synthetic profile. This test covered loading and shutdown only. Fedora 45's OBS 32 package falls outside the required ABI range.
+
+### Streaming with the Linux x86_64 package
+
+The [5ee1dcf artifact](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233615/artifacts/17309220737) passed the `shared-all`, `shared-main`, `encrypted`, `bad-cert`, `cancel` and `platforms` [loopback scenarios](../../tests/obs/loopback.py). The packaged module's SHA-256 was `d35e8e88244d6ef6b31a9185416f738c739766af8130710d8092830365282ece`. The endurance measurements below used the earlier binaries listed at the top of this report.
+
+The [isolation test](../../tests/obs/isolation.py) applied 60 seconds of throttling and a 20-second outage to one destination at a time. Each affected session stopped independently and accepted a new start. All 20 clips decoded. Across seven paired samples, the healthy destination had no additional missing or duplicate video markers relative to the main stream. To reproduce this shorter package check, use `--seconds 60 --blackout 20 --markers` in the isolation command below.
 
 ## Automated tests
 
 - Rust 1.100.1 passed `cargo fmt-check`, `cargo lint` and Clippy across all native targets. The default debug and release runs passed 272 tests each. Native debug and release runs passed 308 each. The same cases run in multiple configurations.
 - Three tests require an external test environment, with two more when building native features. Separate runs covered [RTMP and TLS](../../tests/rtmp/loopback.py), [SRT](../../tests/srt/loopback.py), [Secret Service](../../tests/credentials/linux-secret-service.sh), the [settings window and parent process](../../tests/settings/launch.rs) and [GPUI input and saves](../../tests/settings/native_ipc.rs).
 - Native tests exercised the Qt dock, name resolution, CUDA and VAAPI device enumeration and [encoder callback lifetime](../../tests/obs/test-capture.sh). Callback tests ran under AddressSanitizer and UndefinedBehaviorSanitizer. Linux credential tests used a private D-Bus session and GNOME Keyring.
-- Python discovery covered 24 packaging, SDK, Git ignore, workflow and documentation tests, 122 tests for the OBS harness and six [file dialog and IPC tests](../../tests/settings/test_native_transfer.py). [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
+- Python discovery covered 66 [packaging tests](../../tests/packaging/), 27 SDK, Git ignore, workflow and documentation tests, 122 tests for the OBS harness and six [file dialog and IPC tests](../../tests/settings/test_native_transfer.py). [Per-platform trace tests](../../tests/obs/test_platform_media.py) match each video encoder to its intended output regardless of log order.
 - Catalog checks covered 478 messages per language across 72 PO files. In English, Korean and Japanese, the settings window retained the selected GPU after save, forced termination, restart and a clean exit from OBS.
-- [Rust domain tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776486) passed on Linux, Windows and Apple Silicon. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50390776522) reported zero findings in its four categories. `actionlint` checked all four workflows. [Dependency Review](security.md#dependency-review) runs only on pull requests, so the push did not exercise it.
+- [Rust domain tests](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233644) passed on all five targets. [CodeQL](https://github.com/TomoriLab/obs-multistream/actions/runs/50484233660) reported zero findings in its four categories. Local `actionlint` 1.7.12 omitted only its unknown-label diagnostic for [GitHub’s Ubuntu 26.04 ARM64 runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). [Dependency Review](security.md#dependency-review) runs only on pull requests, so the push did not exercise it.
 
 The [FLV clock test](../../tests/encoding/flv.rs) and [RTMP peer test](../../tests/rtmp/protocol.rs) inject timestamps at the extended 24-bit field threshold, at eight hours and across the 32-bit wrap. The peer reassembles multi-chunk video and checks the timestamps in the resulting FLV tags. The endurance test below measures actual elapsed time separately.
 
@@ -171,6 +196,7 @@ cargo test --workspace --locked --release --features native
 python3 tests/policy/workspace.py
 python3 scripts/sync_i18n.py --check
 python3 -B -m unittest discover -s tests -p 'test_*.py'
+python3 -B -m unittest discover -s tests/packaging -p 'test_*.py'
 python3 -B -m unittest discover -s tests/obs -p 'test_*.py'
 /usr/bin/python3 -B -m unittest discover -s tests/settings -p 'test_*.py'
 ```

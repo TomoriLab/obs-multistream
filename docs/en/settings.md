@@ -102,7 +102,7 @@ RTMP-family stream keys or streaming tokens, SRT Stream IDs, and passphrases are
 
 | Platform | Storage Method | Verification Conditions |
 | --- | --- | --- |
-| Windows x64 | The plugin uses `CRED_TYPE_GENERIC` and `CRED_PERSIST_LOCAL_MACHINE` in [Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw). | Entries are scoped to the current user and device. The plugin reports a save failure without truncating when an entry exceeds the size limit. |
+| Windows x64 and ARM64 | The plugin uses `CRED_TYPE_GENERIC` and `CRED_PERSIST_LOCAL_MACHINE` in [Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw). | Entries are scoped to the current user and device. The plugin reports a save failure without truncating when an entry exceeds the size limit. |
 | macOS Apple Silicon | The plugin stores entries as generic password items in [Keychain Services](https://developer.apple.com/documentation/security/keychain-services) with synchronization disabled. | Test access prompts, denial, and relaunch on an actual signed OBS host. |
 | Linux | The plugin uses [Secret Service](https://specifications.freedesktop.org/secret-service/latest/) over the session D-Bus. | Distinguish a missing provider, a locked collection, and denied permission. Verify interface availability on KDE as well. |
 

@@ -20,6 +20,8 @@ Keep the native Qt dock in OBS minimal. Use a separate GPUI process for detailed
 
 Keep tests, reproduction scripts and fixtures under the repository's root `tests/` tree. Put each test in `tests/<domain>/` and register it with `[[test]]` in the crate manifest. Private tests may use `#[cfg(test)]` and `#[path]` to refer to files in the root test tree. Keep test bodies out of production code. Check paths and package metadata with `python3 tests/policy/workspace.py`.
 
+Keep packaging metadata and templates in `packaging/{debian,rpm,arch,macos,windows}/` and `packaging/manifest.toml`. Put generators under `scripts/packaging/` and checks under `tests/packaging/`. Build and validate all five targets on GitHub-hosted runners. macOS supports Apple Silicon only. Windows and Linux support x86_64 and AArch64.
+
 Use Rust 1.100.1 and Edition 2024. Inherit the version, Rust version, edition and Apache-2.0 license from the workspace.
 
 Use `domain/` for business rules and `application/` for use cases inside each domain. Name integration directories by role, such as `obs/`, `keychain/`, `storage/` and `ipc/`. Keep the GUI in `presentation/`.

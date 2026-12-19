@@ -65,6 +65,8 @@ v1은 영상 인코딩에 하드웨어를 사용한다. AAC 음성, 패킷 처�
 | Linux x86_64 | NVENC, Intel Quick Sync, Intel·AMD [VAAPI](https://github.com/obsproject/obs-studio/blob/33.0.3/plugins/obs-ffmpeg/obs-ffmpeg-vaapi.c#L1207-L1237) | 렌더 장치 접근, 인코딩 기능과 실제 세션을 확인한다. 디코딩 전용 장치는 제외한다. |
 | macOS Apple Silicon arm64 | [VideoToolbox](https://github.com/obsproject/obs-studio/blob/33.0.3/plugins/mac-videotoolbox/encoder.c#L518-L525) | 실제 세션의 HW 사용과 CBR 동작을 확인한다. |
 
+Windows ARM64와 Linux AArch64에서도 같은 장치 검색 절차를 사용한다. 해당 아키텍처의 OBS가 H.264 하드웨어 인코더를 제공해야 한다. 패키지 설치만으로 특정 장치와 드라이버의 인코딩 지원까지 확인할 수 없으므로 대상 장비에서 조합별로 검증한다.
+
 ### 그래픽 장치 선택
 
 [GPUI 인코딩 화면](../screenshots/gpu-menu-ko.png)의 **그래픽 장치** 드롭다운에서 모델을 선택한다. 기본값인 **자동**은 해당 인코더가 사용할 장치를 결정하도록 둔다. 자동 HW 상태에서 특정 모델을 선택하면 해당 모델의 백엔드도 함께 선택한다. 이미 백엔드를 지정했다면 호환되는 항목만 표시한다. **새로 고침**은 저장하지 않은 편집을 유지한다.

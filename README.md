@@ -6,7 +6,7 @@ OBS Multistream is a Rust plugin for OBS Studio that streams to multiple RTMP, R
 
 **Development build 0.1.0** · OBS Studio 33.0.3 · Rust 1.100.1 · Apache-2.0
 
-GitHub Actions builds the native module and checks the OBS 33 ABI on Windows x64, macOS on Apple Silicon and Linux x86_64. Streaming tests run on Linux with OBS and NVIDIA NVENC against local receivers. See the [verification report](docs/en/verification.md) for platform coverage and endurance tests.
+Download a [Native builds artifact](https://github.com/TomoriLab/obs-multistream/actions/workflows/native.yml) for Windows x64 or ARM64, Linux x86_64 or AArch64, or macOS on Apple Silicon. The [installation guide](docs/en/build.md) covers Windows Setup, macOS PKG, DEB, RPM, Arch packages and portable archives. Streaming tests run on Linux with OBS and NVIDIA NVENC against local receivers. See the [verification report](docs/en/verification.md) for platform coverage and endurance tests.
 
 ## Start streaming
 
@@ -24,14 +24,14 @@ The dock is a Qt widget. Settings run in a separate native [GPUI](https://gpui.r
 
 ## Build and run
 
-Install rustup, CMake 3.24 or later, a C++20 compiler and development files for libobs, obs-frontend-api and Qt 6 matching your OBS installation. Follow the [platform build instructions](docs/en/build.md) for GPUI dependencies and SDK setup.
+Install rustup, Python 3.12 or later, CMake 3.24 or later (3.28 or later to build the OBS SDK), a C++20 compiler and development files for libobs, obs-frontend-api and Qt 6 matching your OBS installation. Follow the [platform build instructions](docs/en/build.md) for GPUI dependencies and SDK setup.
 
 ```sh
 cargo native-release
-python3 scripts/package.py --output target/staged
+python3 -m scripts.packaging.stage --output target/staged
 ```
 
-Use a new output directory. On Linux, copy the entire staged `obs-multistream/` directory to the OBS user plugin directory. Keep the settings executable beside the module. Building and staging leave the installed OBS files untouched.
+For installers and matching source, use `python3 -m scripts.packaging --output target/packages/current` in a clean Git checkout with the [packaging tools](docs/en/build.md#build-from-source). Use a new output directory. On Linux, copy the entire staged `obs-multistream/` directory to the OBS user plugin directory. Keep the settings executable beside the module. Building and staging leave the installed OBS files untouched.
 
 To preview the Linux settings window with synthetic data and no credentials or streaming, run
 

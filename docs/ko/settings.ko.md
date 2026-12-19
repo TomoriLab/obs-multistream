@@ -102,7 +102,7 @@ RTMP 계열의 스트림 키 또는 송출 토큰, SRT Stream ID와 암호는 �
 
 | 플랫폼 | 저장 방법 | 확인할 조건 |
 | --- | --- | --- |
-| Windows x64 | [Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw)의 `CRED_TYPE_GENERIC`과 `CRED_PERSIST_LOCAL_MACHINE`을 사용한다. | 현재 사용자와 장치에 한정한다. 항목 크기 한도 초과 시 자르지 않고 저장 실패를 알린다. |
+| Windows x64·ARM64 | [Credential Manager](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw)의 `CRED_TYPE_GENERIC`과 `CRED_PERSIST_LOCAL_MACHINE`을 사용한다. | 현재 사용자와 장치에 한정한다. 항목 크기 한도 초과 시 자르지 않고 저장 실패를 알린다. |
 | macOS Apple Silicon | [Keychain Services](https://developer.apple.com/documentation/security/keychain-services)의 일반 암호 항목으로 저장하고 동기화를 끈다. | 실제 서명된 OBS 호스트에서 접근 요청·거부·재실행을 시험한다. |
 | Linux | 세션 D-Bus의 [Secret Service](https://specifications.freedesktop.org/secret-service/latest/)를 사용한다. | 제공자 없음, 잠긴 컬렉션, 권한 거부를 구분한다. KDE에서도 인터페이스 가용성을 실제로 확인한다. |
 
