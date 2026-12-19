@@ -122,6 +122,8 @@ jobs:
           export OBS_TEST_SDK="$CMAKE_PREFIX_PATH"
           export LD_LIBRARY_PATH="$OBS_TEST_SDK/lib/$OBS_MULTIARCH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           cargo test --workspace --locked --features native
+          # Check archive ordering with GNU ld even when Rust defaults to LLD.
+          cargo rustc --locked -p obs-multistream-plugin --features native --test queue -- -C link-arg=-fuse-ld=bfd
           SANITIZE=1 tests/obs/test-capture.sh
           tests/obs/test-dock.sh
           tests/obs/test-resolver.sh

@@ -43,8 +43,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     match os.as_str() {
         "linux" => {
-            println!("cargo::rustc-link-lib=stdc++");
-            println!("cargo::rustc-link-lib=dl");
+            // Cargo places link-lib before the bridge archive. With --as-needed, GNU ld
+            // would discard the C++ runtime before seeing the bridge's references.
+            println!("cargo::rustc-link-arg=-lstdc++");
+            println!("cargo::rustc-link-arg=-ldl");
         }
         "macos" => println!("cargo::rustc-link-lib=c++"),
         _ => {}

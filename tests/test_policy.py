@@ -128,6 +128,7 @@ class ContinuousIntegration(unittest.TestCase):
             "tests/srt/loopback.py",
             "unittest discover -s tests/obs",
             "cargo test --workspace --locked --features native",
+            "cargo rustc --locked -p obs-multistream-plugin --features native --test queue -- -C link-arg=-fuse-ld=bfd",
         ):
             with self.subTest(check=check):
                 self.assertTrue(check in content, "Missing native CI step " + check)
