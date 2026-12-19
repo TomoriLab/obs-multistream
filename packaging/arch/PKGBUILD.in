@@ -1,0 +1,30 @@
+# The distribution builder supplies the version and checksum of the staged release.
+pkgname=@NAME@
+pkgver=@VERSION@
+pkgrel=@RELEASE@
+pkgdesc='OBS Studio plugin for simultaneous RTMP, RTMPS and SRT streams'
+arch=('@ARCH_PKG@')
+url='@REPOSITORY@'
+license=('@LICENSE@')
+depends=(
+  'obs-studio>=@MIN_OBS@' 'obs-studio<@NEXT_OBS@' 'qt6-base' 'glibc' 'libgcc' 'libstdc++'
+  'libxcb' 'libxkbcommon' 'libxkbcommon-x11' 'libglvnd' 'vulkan-icd-loader' 'wayland'
+)
+optdepends=(
+  'gnome-keyring: store stream credentials through Secret Service'
+  'noto-fonts-cjk: display Korean and Japanese text'
+)
+# Keep both binaries identical to the release archive.
+options=('!strip' '!debug')
+source=('@NAME@.tar')
+sha256sums=('@SHA256@')
+
+package() {
+  local plugins="$pkgdir/usr/lib/obs-modules/plugins"
+  local resources="$pkgdir/usr/share/obs/obs-modules/plugins/$pkgname"
+  local licenses="$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm755 -t "$plugins" "$pkgname.so" "$pkgname-settings"
+  install -d "$resources"
+  cp -R data/. "$resources/"
+  install -Dm644 -t "$licenses" data/{LICENSE,GPL-3.0.txt,THIRD_PARTY_LICENSES.txt}
+}

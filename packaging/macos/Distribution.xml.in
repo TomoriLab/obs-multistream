@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>@DISPLAY_NAME@</title>
+    <options customize="never" hostArchitectures="arm64" allow-external-scripts="no"/>
+    <domains enable_currentUserHome="true" enable_anywhere="false" enable_localSystem="false"/>
+    <volume-check>
+        <allowed-os-versions><os-version min="@MIN_MACOS@"/></allowed-os-versions>
+    </volume-check>
+    <choices-outline><line choice="@NAME@"/></choices-outline>
+    <choice id="@NAME@" visible="false" title="@DISPLAY_NAME@">
+        <pkg-ref id="@BUNDLE_ID@"/>
+    </choice>
+    <pkg-ref id="@BUNDLE_ID@" version="@VERSION@">#@COMPONENT@</pkg-ref>
+</installer-gui-script>

@@ -6,21 +6,18 @@ from contextlib import ExitStack
 import os
 from pathlib import Path
 import plistlib
-import re
 import shutil
 import stat
 import sys
 import tempfile
-import tomllib
 from typing import BinaryIO
 
-ROOT = Path(__file__).resolve().parent.parent
-NOTICES = ("LICENSE", "THIRD_PARTY.md", "docs/ko/THIRD_PARTY.ko.md")
-PLUGIN = "obs-multistream"
+from .templates import ROOT, TEMPLATES, manifest, render_xml, values, workspace_version
+
+SPEC = manifest(workspace_version())
+NOTICES = SPEC["delivery"]["notices"]
 ARTIFACTS = {
-    "linux": ("libobs_multistream_plugin.so", "obs-multistream.so"),
-    "windows": ("obs_multistream_plugin.dll", "obs-multistream.dll"),
-    "macos": ("libobs_multistream_plugin.dylib", "obs-multistream"),
+    key: (target["module_input"], target["module"]) for key, target in SPEC["platform"].items()
 }
 
 
@@ -50,20 +47,10 @@ def open_input(stack: ExitStack, path: Path) -> BinaryIO:
 
 
 def info_plist() -> bytes:
-    with (ROOT / "Cargo.toml").open("rb") as manifest:
-        version = tomllib.load(manifest)["workspace"]["package"]["version"]
-    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
-        raise ValueError("macOS staging requires a major.minor.patch workspace version")
-    return plistlib.dumps(
-        {
-            "CFBundleExecutable": PLUGIN,
-            "CFBundleIdentifier": "dev.tomorilab.obs-multistream",
-            "CFBundleDisplayName": "OBS Multistream",
-            "CFBundlePackageType": "BNDL",
-            "CFBundleShortVersionString": version,
-            "CFBundleVersion": version,
-        }
-    )
+    data = render_xml(TEMPLATES / "macos/Info.plist.in", values(workspace_version()))
+    if plistlib.loads(data)["CFBundleExecutable"] != SPEC["platform"]["macos"]["module"]:
+        raise ValueError("macOS bundle and module name disagree")
+    return data
 
 
 def set_metadata(path: Path, mode: int, epoch: int) -> None:
@@ -77,7 +64,8 @@ def stage(output: Path, platform: str, artifacts: Path, epoch: int) -> None:
         raise FileExistsError(f"output path already exists: {output}")
 
     source, library = ARTIFACTS[platform]
-    helper = "obs-multistream-settings" + (".exe" if platform == "windows" else "")
+    layout = SPEC["platform"][platform]
+    helper = layout["helper"]
     with ExitStack() as stack:
         binaries = {
             library: open_input(stack, artifacts / source),
@@ -87,15 +75,11 @@ def stage(output: Path, platform: str, artifacts: Path, epoch: int) -> None:
         output.parent.mkdir(parents=True, exist_ok=True)
         # Build privately on the destination filesystem before claiming a fresh output path.
         temporary = stack.enter_context(tempfile.TemporaryDirectory(dir=output.parent))
+        bundle = Path(temporary) / layout["bundle"]
+        binary_dir, data_dir = bundle / layout["bin"], bundle / layout["resources"]
+        binary_dir.mkdir(parents=True)
         if platform == "macos":
-            bundle = Path(temporary) / f"{PLUGIN}.plugin"
-            contents = bundle / "Contents"
-            binary_dir, data_dir = contents / "MacOS", contents / "Resources"
-            binary_dir.mkdir(parents=True)
-            (contents / "Info.plist").write_bytes(info_plist())
-        else:
-            bundle = Path(temporary) / PLUGIN
-            binary_dir, data_dir = bundle, bundle / "data"
+            (binary_dir.parent / "Info.plist").write_bytes(info_plist())
         for folder, inputs in ((binary_dir, binaries), (data_dir, notices)):
             for name, stream in inputs.items():
                 # Preserve the relative links between the two editions of the notices.

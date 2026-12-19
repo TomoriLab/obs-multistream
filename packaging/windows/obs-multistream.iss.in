@@ -1,0 +1,157 @@
+#define PluginId "@BUNDLE_ID@.@WINDOWS_ARCH@"
+#define PluginDir "{commonappdata}\obs-studio\plugins\@NAME@"
+
+[Setup]
+AppId={#PluginId}
+AppName=@DISPLAY_NAME@
+AppPublisher=TomoriLab
+AppPublisherURL=@REPOSITORY@
+AppVersion=@VERSION@
+VersionInfoVersion=@VERSION@
+ArchitecturesAllowed=@INNO_ARCH@
+ArchitecturesInstallIn64BitMode=@INNO_ARCH@
+PrivilegesRequired=admin
+DefaultDirName={#PluginDir}
+DisableDirPage=yes
+UsePreviousAppDir=no
+AlwaysShowDirOnReadyPage=yes
+DisableProgramGroupPage=yes
+UninstallFilesDir={commonpf64}\@DISPLAY_NAME@
+CloseApplications=no
+RestartApplications=no
+SourceDir={#BundlePath}
+
+[Dirs]
+; Setup creates this private directory with a protected ACL before extracting files.
+; Let Inno remove it only when empty, keeping any unrelated files.
+Name: "{app}"; Flags: uninsalwaysuninstall
+
+[Files]
+Source: "@NAME@.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "@NAME@-settings.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs
+
+[Code]
+const
+  Registration = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#PluginId}_is1';
+  WinLocalSystemSid = 22;
+  WinBuiltinAdministratorsSid = 26;
+  // Only SYSTEM and administrators can write. Users can load the DLL and run Settings.
+  PluginSecurity = 'O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FRFX;;;BU)';
+
+type
+  // Pointer-sized slots also provide the padding required by SECURITY_ATTRIBUTES.
+  TSecurityAttributes = record
+    LengthBytes, Descriptor, InheritHandle: UINT_PTR;
+  end;
+
+function FileAttributes(Path: String): DWORD;
+  external 'GetFileAttributesW@kernel32.dll stdcall';
+function GetSecurity(Path: String; ObjectType, Info: DWORD; var Owner: UINT_PTR;
+  Group, Dacl, Sacl: UINT_PTR; var Descriptor: UINT_PTR): DWORD;
+  external 'GetNamedSecurityInfoW@advapi32.dll stdcall';
+function IsWellKnownSid(Sid: UINT_PTR; Kind: DWORD): BOOL;
+  external 'IsWellKnownSid@advapi32.dll stdcall';
+function ParseSecurity(Sddl: String; Revision: DWORD; var Descriptor: UINT_PTR; Size: UINT_PTR): BOOL;
+  external 'ConvertStringSecurityDescriptorToSecurityDescriptorW@advapi32.dll stdcall';
+function CreateSecureDirectory(Path: String; var Attributes: TSecurityAttributes): BOOL;
+  external 'CreateDirectoryW@kernel32.dll stdcall';
+function LocalFree(Memory: UINT_PTR): UINT_PTR;
+  external 'LocalFree@kernel32.dll stdcall';
+
+function TrustedDirectory(Path: String; AllowMissing: Boolean): Boolean;
+var
+  Owner, Descriptor: UINT_PTR;
+  Attributes: DWORD;
+begin
+  Result := False;
+  // Never traverse a junction or accept a user-owned directory in ProgramData.
+  Attributes := FileAttributes(Path);
+  if Attributes = $FFFFFFFF then begin
+    Result := AllowMissing and ((DllGetLastError = 2) or (DllGetLastError = 3));
+    exit;
+  end;
+  if (Attributes and FILE_ATTRIBUTE_REPARSE_POINT) <> 0 then exit;
+  if (Attributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then exit;
+  if GetSecurity(Path, 1, 1, Owner, 0, 0, 0, Descriptor) <> 0 then exit;
+  try
+    Result := IsWellKnownSid(Owner, WinLocalSystemSid) or
+              IsWellKnownSid(Owner, WinBuiltinAdministratorsSid);
+  finally
+    LocalFree(Descriptor);
+  end;
+end;
+
+function PlainTree(Path: String): Boolean;
+var
+  Entry: TFindRec;
+begin
+  // A junction inside data could redirect writes or the paths in the uninstall log.
+  Result := False;
+  if not FindFirst(Path + '\*', Entry) then exit;
+  try
+    repeat
+      if (Entry.Name <> '.') and (Entry.Name <> '..') then begin
+        if (Entry.Attributes and FILE_ATTRIBUTE_REPARSE_POINT) <> 0 then exit;
+        if (Entry.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
+          if not PlainTree(Path + '\' + Entry.Name) then exit;
+      end;
+    until not FindNext(Entry);
+  finally
+    FindClose(Entry);
+  end;
+  Result := True;
+end;
+
+function CreatePluginDirectory(Path: String): Boolean;
+var
+  Attributes: TSecurityAttributes;
+begin
+  Result := False;
+  Attributes.LengthBytes := SizeOf(Attributes);
+  Attributes.InheritHandle := 0;
+  if not ParseSecurity(PluginSecurity, 1, Attributes.Descriptor, 0) then exit;
+  try
+    Result := CreateSecureDirectory(Path, Attributes);
+  finally
+    LocalFree(Attributes.Descriptor);
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Obs, Plugins, Plugin: String;
+begin
+  Plugin := ExpandConstant('{#PluginDir}');
+  Plugins := ExtractFileDir(Plugin);
+  Obs := ExtractFileDir(Plugins);
+  Result := SetupMessage(msgInvalidDirName);
+  if CompareText(ExpandConstant('{app}'), Plugin) <> 0 then exit;
+  Result := FmtMessage(SetupMessage(msgErrorCreatingDir), [Plugin]);
+  if not (CreateDir(Obs) or TrustedDirectory(Obs, False)) then exit;
+  if not (CreateDir(Plugins) or TrustedDirectory(Plugins, False)) then exit;
+  if DirExists(Plugin) then begin
+    if not TrustedDirectory(Plugin, False) then exit;
+    if not RegKeyExists(HKLM64, Registration) then begin
+      Result := SetupMessage(msgDirExistsTitle) + ': ' + Plugin;
+      exit;
+    end;
+    if not PlainTree(Plugin) then exit;
+  end else if not CreatePluginDirectory(Plugin) then exit;
+  Result := '';
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Plugin, Plugins: String;
+begin
+  // Validate after the confirmation dialog, immediately before Inno removes files.
+  if CurUninstallStep <> usUninstall then exit;
+  Plugin := ExpandConstant('{#PluginDir}');
+  Plugins := ExtractFileDir(Plugin);
+  if not TrustedDirectory(ExtractFileDir(Plugins), True) then Abort;
+  if not TrustedDirectory(Plugins, True) then Abort;
+  if not TrustedDirectory(Plugin, True) then Abort;
+  if DirExists(Plugin) then
+    if not PlainTree(Plugin) then Abort;
+end;

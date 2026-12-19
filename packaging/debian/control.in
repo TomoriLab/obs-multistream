@@ -1,0 +1,14 @@
+Package: @NAME@
+Version: @VERSION@
+Architecture: @DEB_ARCH@
+Section: video
+Priority: optional
+Maintainer: @MAINTAINER@
+Homepage: @REPOSITORY@
+Installed-Size: @SIZE@
+Depends: @HOST@ (>= @MIN_OBS@), @HOST@ (<< @NEXT_OBS@~) | @HOST@ (>= 1:@MIN_OBS@), @HOST@ (<< 1:@NEXT_OBS@~), @SHARED@, libegl1, libvulkan1, libwayland-client0, libwayland-egl1
+Suggests: fonts-noto-cjk, gnome-keyring
+Description: OBS Studio plugin for simultaneous RTMP, RTMPS and SRT streams
+ Control multiple destinations from the OBS dock and edit their settings
+ in a separate native window. Saving credentials requires an unlocked
+ Secret Service collection on the session bus.

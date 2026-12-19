@@ -1,0 +1,2 @@
+libobs 30 @HOST@
+libobs-frontend-api 30 @HOST@

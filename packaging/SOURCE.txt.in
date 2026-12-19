@@ -1,0 +1,8 @@
+@DISPLAY_NAME@ @VERSION@
+Source revision: @REVISION@
+@REPOSITORY@/tree/@REVISION@
+Corresponding source and build scripts: @SOURCE_ARCHIVE@
+
+The project's original source is licensed under Apache-2.0.
+The combined OBS plugin is distributed under GPL-3.0.
+See LICENSE, GPL-3.0.txt, THIRD_PARTY.md and THIRD_PARTY_LICENSES.txt.

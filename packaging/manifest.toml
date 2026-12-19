@@ -1,0 +1,83 @@
+# Rust package versions come from the workspace in Cargo.toml.
+[project]
+NAME = "obs-multistream"
+DISPLAY_NAME = "OBS Multistream"
+REPOSITORY = "https://github.com/TomoriLab/obs-multistream"
+MAINTAINER = "Euiseo Cha <escha@zeroday0619.dev>"
+BUNDLE_ID = "dev.tomorilab.obs-multistream"
+MIN_OBS = "33.0.3"
+NEXT_OBS = "34"
+MIN_MACOS = "13.0"
+RELEASE = "1"
+LICENSE = "Apache-2.0 AND GPL-3.0-only"
+
+[architecture.x86_64]
+ARCH = "x86_64"
+DEB_ARCH = "amd64"
+ARCH_PKG = "x86_64"
+MULTIARCH = "x86_64-linux-gnu"
+ELF_MACHINE = "62"
+PE_MACHINE = "34404"
+RPM_LIBDIR = "/usr/lib64"
+WINDOWS_ARCH = "x64"
+INNO_ARCH = "x64os"
+
+[architecture.aarch64]
+ARCH = "aarch64"
+DEB_ARCH = "arm64"
+ARCH_PKG = "aarch64"
+MULTIARCH = "aarch64-linux-gnu"
+ELF_MACHINE = "183"
+PE_MACHINE = "43620"
+RPM_LIBDIR = "/usr/lib64"
+WINDOWS_ARCH = "arm64"
+INNO_ARCH = "arm64"
+
+[delivery]
+cargo_packages = ["@NAME@-plugin", "@NAME@-settings"]
+source = "@NAME@-@VERSION@-source.tar.gz"
+source_root = "@NAME@-@VERSION@"
+checksums = "SHA256SUMS"
+notices = ["LICENSE", "THIRD_PARTY.md", "docs/ko/THIRD_PARTY.ko.md"]
+combined_license = "GPL-3.0.txt"
+dependencies = "THIRD_PARTY_LICENSES.txt"
+source_info = "SOURCE.txt"
+
+[platform.linux]
+target = "@ARCH@-unknown-linux-gnu"
+machines = ["x86_64", "aarch64"]
+module_input = "libobs_multistream_plugin.so"
+bundle = "@NAME@"
+module = "@NAME@.so"
+helper = "@NAME@-settings"
+bin = ""
+resources = "data"
+archive = "@NAME@-@VERSION@-linux-@ARCH@.tar.gz"
+debian = "@NAME@_@VERSION@_@DEB_ARCH@.deb"
+rpm = "@NAME@-@VERSION@-@RELEASE@.@ARCH@.rpm"
+arch = "@NAME@-@VERSION@-@RELEASE@-@ARCH_PKG@.pkg.tar.zst"
+
+[platform.windows]
+target = "@ARCH@-pc-windows-msvc"
+machines = ["x86_64", "aarch64"]
+module_input = "obs_multistream_plugin.dll"
+bundle = "@NAME@"
+module = "@NAME@.dll"
+helper = "@NAME@-settings.exe"
+bin = ""
+resources = "data"
+archive = "@NAME@-@VERSION@-windows-@WINDOWS_ARCH@.zip"
+installer = "@NAME@-@VERSION@-windows-@WINDOWS_ARCH@-setup.exe"
+
+[platform.macos]
+target = "aarch64-apple-darwin"
+machines = ["aarch64"]
+module_input = "libobs_multistream_plugin.dylib"
+bundle = "@NAME@.plugin"
+module = "@NAME@"
+helper = "@NAME@-settings"
+bin = "Contents/MacOS"
+resources = "Contents/Resources"
+metadata = ["Contents/Info.plist", "Contents/_CodeSignature/CodeResources"]
+archive = "@NAME@-@VERSION@-macos-arm64.zip"
+installer = "@NAME@-@VERSION@-macos-arm64.pkg"

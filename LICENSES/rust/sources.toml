@@ -1,0 +1,194 @@
+# Most of these crate releases omit a license file from their crates.io archives.
+# GitHub revisions come from each archive's .cargo_vcs_info.json. Identical
+# upstream texts share a local file. A dual license may have one option here.
+# Standard texts used as supplements are identified separately below.
+
+[[supplement]]
+crates = ["accesskit-0.24.1"]
+file = "accesskit-LICENSE-MIT.txt"
+source = "https://github.com/AccessKit/accesskit/blob/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE-MIT"
+note = "Upstream source headers in this release: Copyright 2018 The Chromium Authors. All rights reserved. Copyright 2018 The kurbo Authors. Copyright 2021 The AccessKit Authors. All rights reserved. Copyright 2023 The AccessKit Authors. All rights reserved."
+
+[[supplement]]
+crates = ["accesskit-0.24.1"]
+file = "accesskit-LICENSE.chromium.txt"
+source = "https://github.com/AccessKit/accesskit/blob/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE.chromium"
+
+[[supplement]]
+crates = [
+    "accesskit_atspi_common-0.19.1",
+    "accesskit_consumer-0.38.0",
+    "accesskit_macos-0.26.3",
+    "accesskit_unix-0.22.1",
+    "accesskit_windows-0.34.0",
+]
+file = "accesskit-LICENSE-MIT.txt"
+source = "https://github.com/AccessKit/accesskit/blob/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-MIT"
+note = "Upstream source headers in this AccessKit revision: Copyright 2017 The Chromium Authors. All rights reserved. Copyright 2018 The Chromium Authors. All rights reserved. Copyright 2021 The AccessKit Authors. All rights reserved. Copyright 2021 The Chromium Authors. All rights reserved. Copyright 2022 The AccessKit Authors. All rights reserved. Copyright 2023 The AccessKit Authors. All rights reserved. Copyright 2024 The AccessKit Authors. All rights reserved. Copyright 2024 Zeeshan Ali Khan. Copyright 2026 The AccessKit Authors. All rights reserved."
+
+[[supplement]]
+crates = ["accesskit_atspi_common-0.19.1", "accesskit_consumer-0.38.0", "accesskit_macos-0.26.3", "accesskit_unix-0.22.1", "accesskit_windows-0.34.0"]
+file = "accesskit-LICENSE.chromium.txt"
+source = "https://github.com/AccessKit/accesskit/blob/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE.chromium"
+
+[[supplement]]
+crates = ["block2-0.6.2"]
+file = "objc2-terms.txt"
+source = "https://github.com/madsmtm/objc2/blob/b4167b582b2f75f9a1be75495c41b765344fd03c/LICENSE.md"
+
+[[supplement]]
+crates = [
+    "broadcast-common-15.3.0",
+    "broadcast-core-0.1.2",
+    "rtmp-runtime-0.14.1",
+    "srt-runtime-0.14.1",
+]
+file = "rust-broadcast-LICENSE-MIT.txt"
+source = "https://github.com/fishloa/rust-broadcast/blob/a41d6c3b30893b9667d85a20ce6086fe4d492343/LICENSE-MIT"
+
+[[supplement]]
+crates = ["broadcast-net-0.2.0"]
+file = "rust-broadcast-LICENSE-MIT.txt"
+source = "https://github.com/fishloa/rust-broadcast/blob/66d78a206f7423aea5bfb3467aed8f25bfdc0d9b/LICENSE-MIT"
+
+[[supplement]]
+crates = ["dispatch2-0.3.1"]
+file = "objc2-terms.txt"
+source = "https://github.com/madsmtm/objc2/blob/8852b424193ca41602281b3d7540d7c8ed51e49a/LICENSE.md"
+
+[[supplement]]
+crates = ["harfrust-0.5.2"]
+file = "harfrust-LICENSE.txt"
+source = "https://github.com/harfbuzz/harfrust/blob/efdae3142ab76a2f1524d72cff9e3dfdc5afd7ca/LICENSE"
+
+[[supplement]]
+crates = ["lyon_geom-1.0.20"]
+file = "lyon-LICENSE-MIT.txt"
+source = "https://github.com/nical/lyon/blob/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-MIT"
+
+[[supplement]]
+crates = ["lyon_path-1.0.19"]
+file = "lyon-LICENSE-MIT.txt"
+source = "https://github.com/nical/lyon/blob/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-MIT"
+
+[[supplement]]
+crates = ["objc-sys-0.3.5"]
+file = "objc2-MIT.txt"
+source = "https://github.com/madsmtm/objc2/blob/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt"
+
+[[supplement]]
+crates = ["objc2-0.5.3"]
+file = "objc2-MIT.txt"
+source = "https://github.com/madsmtm/objc2/blob/5237cbf081d04ef75a1f6a207b4018e7c1ae7438/LICENSE.txt"
+
+[[supplement]]
+crates = ["objc2-0.6.5"]
+file = "objc2-terms.txt"
+source = "https://github.com/madsmtm/objc2/blob/d7d2fa23ceaa5e6096c923b081040e5d81b3b9df/LICENSE.md"
+
+[[supplement]]
+crates = [
+    "objc2-app-kit-0.2.2",
+    "objc2-foundation-0.2.2",
+]
+file = "objc2-MIT.txt"
+source = "https://github.com/madsmtm/objc2/blob/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt"
+
+[[supplement]]
+crates = [
+    "objc2-app-kit-0.3.2",
+    "objc2-core-foundation-0.3.2",
+    "objc2-core-graphics-0.3.2",
+    "objc2-core-text-0.3.2",
+    "objc2-core-video-0.3.2",
+    "objc2-foundation-0.3.2",
+    "objc2-metal-0.3.2",
+    "objc2-quartz-core-0.3.2",
+    "objc2-security-0.3.2",
+    "objc2-uniform-type-identifiers-0.3.2",
+    "objc2-user-notifications-0.3.2",
+]
+file = "objc2-terms.txt"
+source = "https://github.com/madsmtm/objc2/blob/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md"
+
+[[supplement]]
+crates = ["objc2-encode-4.1.0"]
+file = "objc2-terms.txt"
+source = "https://github.com/madsmtm/objc2/blob/8d214f5477365ffcbcbb7de058c86ed9a518efb7/LICENSE.md"
+
+[[supplement]]
+crates = ["pathfinder_simd-0.5.7"]
+file = "pathfinder-LICENSE-MIT.txt"
+source = "https://github.com/servo/pathfinder/blob/c1baff34ca00e0fa77d9f5ca015dbbdc0b5268c0/LICENSE-MIT"
+note = "Upstream source headers in this release: Copyright © 2019 The Pathfinder Project Developers."
+
+[[supplement]]
+crates = ["profiling-1.0.18"]
+file = "profiling-LICENSE-MIT.txt"
+source = "https://github.com/aclysma/profiling/blob/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-MIT"
+
+[[supplement]]
+crates = ["spirv-0.4.0+sdk-1.4.341.0"]
+file = "rspirv-LICENSE.txt"
+source = "https://github.com/gfx-rs/rspirv/blob/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE"
+
+[[supplement]]
+crates = ["svg_fmt-0.4.5"]
+file = "rust_debug-LICENSE.txt"
+source = "https://github.com/nical/rust_debug/blob/93f414cd572b5c2781df93dbdc068ed13443d05a/LICENSE"
+
+[[supplement]]
+crates = ["taffy-0.16.1"]
+file = "taffy-LICENSE.txt"
+source = "https://github.com/DioxusLabs/taffy/blob/d0ab9cf7344d702d2d24774d31e5237bde989c14/LICENSE"
+
+[[supplement]]
+crates = [
+    "zed-xim-ctext-0.3.0",
+    "zed-xim-parser-0.3.0",
+]
+file = "xim-rs-LICENSE.txt"
+source = "https://github.com/Riey/xim-rs/blob/79288e8e39c58620da46eb2be632b304e81b05bb/LICENSE"
+
+[[supplement]]
+crates = ["seahash-4.1.0"]
+file = "SPDX-MIT.txt"
+source = "https://github.com/spdx/license-list-data/blob/d46e94e2c78ceede1cfc63cfa0396472d2798d4c/text/MIT.txt"
+note = "The seahash manifest lists ticki and Tom Almeida as authors. No separate license file was found at https://gitlab.redox-os.org/redox-os/seahash/-/tree/94b632aeac099031c373599313d5b5f0acbbaec0. Standard MIT text follows, omitting the copyright placeholder."
+
+[[supplement]]
+crates = ["pathfinder_geometry-0.5.1"]
+file = "SPDX-Apache-2.0.txt"
+source = "https://github.com/spdx/license-list-data/blob/d46e94e2c78ceede1cfc63cfa0396472d2798d4c/text/Apache-2.0.txt"
+note = "The manifest lists Patrick Walton as author. The recorded repository revision a5e98fac00f433fe2ff4b2135383d82491b8bfc5 was unavailable. This is the standard text for the Apache-2.0 option. Upstream source headers in this release: Copyright © 2019 The Pathfinder Project Developers. Copyright © 2020 The Pathfinder Project Developers."
+
+[[supplement]]
+crates = [
+    "block2-0.6.2",
+    "dispatch2-0.3.1",
+    "objc2-0.6.5",
+    "objc2-app-kit-0.3.2",
+    "objc2-core-foundation-0.3.2",
+    "objc2-core-graphics-0.3.2",
+    "objc2-core-text-0.3.2",
+    "objc2-core-video-0.3.2",
+    "objc2-encode-4.1.0",
+    "objc2-foundation-0.3.2",
+    "objc2-metal-0.3.2",
+    "objc2-quartz-core-0.3.2",
+    "objc2-security-0.3.2",
+    "objc2-uniform-type-identifiers-0.3.2",
+    "objc2-user-notifications-0.3.2",
+]
+file = "SPDX-MIT.txt"
+source = "https://github.com/spdx/license-list-data/blob/d46e94e2c78ceede1cfc63cfa0396472d2798d4c/text/MIT.txt"
+note = "The repository licensing notes link to MIT terms. Standard MIT text follows, omitting the copyright placeholder."
+
+# FreeType's license index also points to sections of READMEs and source headers.
+# This file records those excerpts from freetype-sys 0.20.1, without comment markers.
+# Crate SHA-256: 0e7edc5b9669349acfda99533e9e0bcf26a51862ab43b08ee7745c55d28eb134
+[[supplement]]
+crates = ["freetype-sys-0.20.1"]
+file = "freetype-notices.txt"
+source = "https://crates.io/api/v1/crates/freetype-sys/0.20.1/download"
+note = "The Linux settings application uses the work of the FreeType Team (https://freetype.org/). These notices cover the FreeType sources included in freetype-sys, which can also link to a system library."

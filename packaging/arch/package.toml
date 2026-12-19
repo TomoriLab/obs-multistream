@@ -1,0 +1,13 @@
+# The release build should not import site-specific hooks or compiler flags.
+makepkg_config = """
+CARCH=@ARCH_PKG@
+case "$CARCH" in
+  x86_64) CHOST=x86_64-pc-linux-gnu ;;
+  aarch64) CHOST=aarch64-unknown-linux-gnu ;;
+esac
+BUILDENV=(!sign !check)
+OPTIONS=(!strip !debug)
+COMPRESSZST=(zstd -c -z -q -)
+PKGEXT=.pkg.tar.zst
+SRCEXT=.src.tar.gz
+"""

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Never record the build host's installed packages in .BUILDINFO.
+exec /usr/bin/pacman --config /dev/null --dbpath "$HOME/db" "$@"

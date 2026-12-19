@@ -1,0 +1,9 @@
+[build]
+template = "obs-multistream.spec.in"
+rpmrc = "/usr/lib/rpm/rpmrc"
+# Load only the standard platform macros and ELF dependency generator.
+macros = [
+    "/usr/lib/rpm/macros",
+    "/usr/lib/rpm/platform/@ARCH@-linux/macros",
+    "/usr/lib/rpm/fileattrs/elf.attr",
+]

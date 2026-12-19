@@ -1,0 +1,42 @@
+# Keep the tested module and helper byte-identical to the portable archive.
+%global debug_package %{nil}
+%global __os_install_post %{nil}
+%global _build_id_links none
+%global _buildhost localhost
+%global use_source_date_epoch_as_buildtime 1
+%global _rpmformat 4
+%global plugins @RPM_LIBDIR@/obs-modules/plugins
+%global resources %{_datadir}/obs/obs-modules/plugins
+
+Name: @NAME@
+Version: @VERSION@
+Release: @RELEASE@
+Summary: OBS Studio plugin for simultaneous RTMP, RTMPS and SRT streams
+License: @LICENSE@
+URL: @REPOSITORY@
+ExclusiveArch: @ARCH@
+AutoProv: no
+Requires: obs-studio >= @MIN_OBS@
+Requires: obs-studio < @NEXT_OBS@
+# GPUI loads these graphics libraries at runtime, outside the ELF dependency scan.
+Requires: libvulkan.so.1()(64bit)
+Requires: libEGL.so.1()(64bit)
+Requires: libwayland-client.so.0()(64bit)
+Requires: libwayland-egl.so.1()(64bit)
+
+%description
+Control multiple destinations from the OBS dock and edit their settings
+in a separate native window. Saving credentials requires an unlocked
+Secret Service collection on the session bus.
+
+%install
+mkdir -p "%{buildroot}%{plugins}" "%{buildroot}%{resources}"
+cp -p "%{_sourcedir}/%{name}/@MODULE@" "%{buildroot}%{plugins}/"
+cp -p "%{_sourcedir}/%{name}/@SETTINGS@" "%{buildroot}%{plugins}/"
+cp -a "%{_sourcedir}/%{name}/@RESOURCES@" "%{buildroot}%{resources}/%{name}"
+
+%files
+%defattr(0644,root,root,0755)
+%attr(0755,root,root) %{plugins}/@MODULE@
+%attr(0755,root,root) %{plugins}/@SETTINGS@
+%license %{resources}/%{name}

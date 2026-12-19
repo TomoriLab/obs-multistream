@@ -1,0 +1,4 @@
+Source: @NAME@
+
+Package: @NAME@
+Architecture: @DEB_ARCH@

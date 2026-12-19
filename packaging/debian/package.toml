@@ -1,0 +1,19 @@
+# control.in accepts OBS packages with either no epoch or epoch 1.
+[control]
+HOST = "obs-studio"
+
+[build]
+sdk_libdir = "lib/@MULTIARCH@"
+
+[install]
+plugins = "usr/lib/@MULTIARCH@/obs-modules/plugins"
+data = "usr/share/obs/obs-modules/plugins/@NAME@"
+copyright = "usr/share/doc/@NAME@/copyright"
+
+[modes]
+directory = 0o755
+executable = 0o755
+regular = 0o644
+
+[copyright]
+notices = ["SOURCE.txt", "THIRD_PARTY.md", "LICENSE", "GPL-3.0.txt", "THIRD_PARTY_LICENSES.txt"]

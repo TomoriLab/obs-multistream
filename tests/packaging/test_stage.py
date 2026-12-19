@@ -9,8 +9,7 @@ import tomllib
 import unittest
 from unittest.mock import patch
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-PACKAGE_SCRIPT = REPO_ROOT / "scripts" / "package.py"
+REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE_VERSION = tomllib.loads((REPO_ROOT / "Cargo.toml").read_text("utf-8"))["workspace"][
     "package"
 ]["version"]
@@ -19,7 +18,7 @@ WORKSPACE_VERSION = tomllib.loads((REPO_ROOT / "Cargo.toml").read_text("utf-8"))
 class PackageScriptTests(unittest.TestCase):
     def run_cli(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, str(PACKAGE_SCRIPT), *args],
+            [sys.executable, "-m", "scripts.packaging.stage", *args],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,
@@ -159,9 +158,15 @@ class PackageScriptTests(unittest.TestCase):
             )
             plist = plistlib.loads(tree[f"{contents}/Info.plist"] or b"")
             expected_plist = {
+                "CFBundleDevelopmentRegion": "en",
+                "CFBundleInfoDictionaryVersion": "6.0",
+                "CFBundleName": "obs-multistream",
+                "CFBundleDisplayName": "OBS Multistream",
+                "CFBundleSupportedPlatforms": ["MacOSX"],
                 "CFBundleExecutable": "obs-multistream",
                 "CFBundlePackageType": "BNDL",
                 "CFBundleIdentifier": "dev.tomorilab.obs-multistream",
+                "LSMinimumSystemVersion": "13.0",
                 "CFBundleShortVersionString": WORKSPACE_VERSION,
                 "CFBundleVersion": WORKSPACE_VERSION,
             }

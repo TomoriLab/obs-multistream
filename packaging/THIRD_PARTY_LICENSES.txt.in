@@ -1,0 +1,10 @@
+@DISPLAY_NAME@ third-party Rust dependencies
+Target: @TARGET@
+Packages: @PACKAGES@ (native feature)
+Runtime dependencies: @COUNT@
+
+This list covers Cargo's normal dependencies. It excludes build-only and
+development dependencies, procedural macros and host libraries.
+SPDX expressions follow the crate manifests. A choice of licenses may
+have only one option reproduced here. Shared texts appear once by number.
+See THIRD_PARTY.md for OBS, Qt and other distribution information.

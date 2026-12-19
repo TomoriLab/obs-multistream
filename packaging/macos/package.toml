@@ -1,0 +1,7 @@
+# The Distribution domain is the current user's home.
+plugins = "Library/Application Support/obs-studio/plugins"
+component = "@NAME@.pkg"
+frameworks = "@executable_path/../Frameworks"
+architecture = "arm64"
+exports = ["_obs_module_load", "_obs_module_unload", "_obs_module_name",
+           "_obs_module_description", "_obs_module_ver", "_obs_module_set_pointer"]
